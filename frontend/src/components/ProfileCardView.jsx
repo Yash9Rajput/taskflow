@@ -74,7 +74,7 @@ const ProfileCardView = forwardRef(function ProfileCardView({ profile, stats }, 
               <span style={{ fontSize: 11, fontWeight: 600, color: '#c4b5fd', background: 'rgba(139,92,246,0.14)', padding: '3px 12px', borderRadius: 999, border: '1px solid rgba(139,92,246,0.25)' }}>@{profile.handle}</span>
             </div>
           )}
-          {profile?.bio && <div style={{ fontSize: 11.5, color: '#9a99bd', marginTop: 9, lineHeight: 1.5, padding: '0 6px' }}>{profile.bio}</div>}
+          {profile?.bio && <div style={{ fontSize: 11.5, color: '#9a99bd', marginTop: 9, lineHeight: 1.5, padding: '0 6px', whiteSpace: 'pre-line', wordBreak: 'break-word' }}>{profile.bio}</div>}
         </div>
 
         {/* stats */}

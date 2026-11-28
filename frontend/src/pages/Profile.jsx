@@ -60,7 +60,7 @@ export default function Profile() {
               <button className="btn" onClick={() => navigate('/profile/card')}>🪪 Profile Card</button>
             </div>
           </div>
-          <p style={{ fontSize: 14, color: profile.bio ? 'var(--text-2)' : 'var(--text-3)', lineHeight: 1.7, marginTop: 16, fontStyle: profile.bio ? 'normal' : 'italic' }}>
+          <p style={{ fontSize: 14, color: profile.bio ? 'var(--text-2)' : 'var(--text-3)', lineHeight: 1.7, marginTop: 16, whiteSpace: 'pre-line', wordBreak: 'break-word', fontStyle: profile.bio ? 'normal' : 'italic' }}>
             {profile.bio || 'No bio yet — add one from Edit Profile.'}
           </p>
         </div>

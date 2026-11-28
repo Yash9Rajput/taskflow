@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import BrandLogo from '../components/BrandLogo';
 import { passkeySupported, loginWithPasskey, passkeyErrorText } from '../components/passkey';
 
 /* ─── Animated canvas background ─────────────────────────────────────────── */
@@ -346,10 +347,8 @@ export default function Login() {
               animation: 'fadeUp 0.6s 0.1s both',
             }}>
               <div style={{
-                width: 52, height: 52, borderRadius: 16,
-                background: 'linear-gradient(135deg,#6366f1,#8b5cf6)',
+                padding: '0 10px', height: 52,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                boxShadow: '0 8px 32px rgba(99,102,241,0.5)',
                 animation: 'float 5s ease-in-out infinite',
                 position: 'relative',
               }}>
@@ -359,11 +358,7 @@ export default function Login() {
                   border: '2px solid rgba(99,102,241,0.4)',
                   animation: 'pulse-ring 2s ease-out infinite',
                 }}/>
-                <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
-                  <rect x="18" y="20" width="28" height="5" rx="2.5" fill="white"/>
-                  <rect x="29.5" y="20" width="5" height="24" rx="2.5" fill="white"/>
-                  <circle cx="48" cy="16" r="4" fill="#c4b5fd"/>
-                </svg>
+                <BrandLogo size={44} glow />
               </div>
               <div>
                 <div style={{

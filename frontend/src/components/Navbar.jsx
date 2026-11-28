@@ -3,22 +3,11 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { Avatar } from './UI';
+import BrandLogo from './BrandLogo';
 
 const DEV_EMAILS = ['ry1555530@gmail.com', 'rajput.kyar@gmail.com'];
 
-const Logo = () => (
-  <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
-    <rect width="64" height="64" rx="14" fill="url(#nl2)"/>
-    <defs>
-      <linearGradient id="nl2" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-        <stop stopColor="#6366f1"/><stop offset="1" stopColor="#8b5cf6"/>
-      </linearGradient>
-    </defs>
-    <rect x="18" y="20" width="28" height="5" rx="2.5" fill="white"/>
-    <rect x="29.5" y="20" width="5" height="24" rx="2.5" fill="white"/>
-    <circle cx="48" cy="16" r="4" fill="#c4b5fd"/>
-  </svg>
-);
+const Logo = () => <BrandLogo size={30} style={{ display: 'inline-block', verticalAlign: 'middle' }} />;
 
 const navLinks = [
   { to: '/',         label: 'Dashboard', icon: '⊞' },

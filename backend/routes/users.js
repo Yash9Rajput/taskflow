@@ -161,7 +161,7 @@ router.put('/me/profile',
       const put = (col, val) => { sets.push(`${col} = ?`); vals.push(val); };
 
       if (b.name !== undefined)      put('name', String(b.name).trim());
-      if (b.bio !== undefined)       put('bio', String(b.bio || '').trim());
+      if (b.bio !== undefined)       put('bio', String(b.bio || '').replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim());
       if (b.country !== undefined)   put('country', String(b.country || '').trim());
       if (b.college !== undefined)   put('college', String(b.college || '').trim());
       if (b.degree !== undefined)    put('degree', String(b.degree || '').trim());

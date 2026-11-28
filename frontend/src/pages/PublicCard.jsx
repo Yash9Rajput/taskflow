@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../api';
+import BrandLogo from '../components/BrandLogo';
 import ProfileCardView from '../components/ProfileCardView';
 
 // Public, login-free page for a shared TaskFlow card (/u/:handle).
@@ -22,7 +23,10 @@ export default function PublicCard() {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2rem 1rem', gap: 20 }}>
-      <Link to="/" style={{ fontFamily: 'var(--font-d)', fontSize: 20, fontWeight: 700, textDecoration: 'none', background: 'var(--grad)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>TaskFlow</Link>
+      <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, textDecoration: 'none' }}>
+        <BrandLogo size={30} />
+        <span style={{ fontFamily: 'var(--font-d)', fontSize: 20, fontWeight: 700, background: 'var(--grad)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>TaskFlow</span>
+      </Link>
       {loading && <div className="spinner" />}
       {!loading && error && (
         <div className="card" style={{ padding: '2rem', maxWidth: 380, textAlign: 'center' }}>

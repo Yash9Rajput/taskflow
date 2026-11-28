@@ -5,6 +5,7 @@ import api from '../api';
 import { Spinner } from '../components/UI';
 import ProfileCardView from '../components/ProfileCardView';
 import useMyProfile from '../components/useMyProfile';
+import BrandLogo from '../components/BrandLogo';
 import LinkRow, { copyText } from '../components/LinkRow';
 
 export default function ProfileCard() {
@@ -86,7 +87,7 @@ export default function ProfileCard() {
 
         {/* share panel */}
         <div style={{ padding: '2rem 1.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', gap: 14 }}>
-          <div style={{ fontSize: 56 }}>🪪</div>
+          <BrandLogo size={96} float glow />
           <div>
             <div style={{ fontSize: 13, color: 'var(--text-2)', fontWeight: 600 }}>Share your</div>
             <div style={{ fontFamily: 'var(--font-d)', fontSize: 34, fontWeight: 700, lineHeight: 1.1 }}>
@@ -112,8 +113,7 @@ export default function ProfileCard() {
               )}
             </div>
             <button style={iconBtn} title="Copy link" onClick={copyLink}>🔗</button>
-            <a style={{ ...iconBtn, textDecoration: 'none' }} title="Open public card in a new tab"
-              href={link} target="_blank" rel="noopener noreferrer" onClick={guard}>↗</a>
+            <button style={iconBtn} title="View my profile" aria-label="View my profile" onClick={() => navigate('/profile')}>↗</button>
           </div>
 
           <a href={linkedInUrl} target="_blank" rel="noopener noreferrer" onClick={guard} className="btn"
