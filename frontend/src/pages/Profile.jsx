@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Avatar, Spinner } from '../components/UI';
 import useMyProfile from '../components/useMyProfile';
+import { coverBackground } from '../components/cover';
 
 const DEV_EMAILS = ['ry1555530@gmail.com', 'rajput.kyar@gmail.com'];
 
@@ -40,7 +41,7 @@ export default function Profile() {
     <div style={{ maxWidth: 980, margin: '0 auto' }}>
       {/* Header card */}
       <div className="card au" style={{ overflow: 'hidden', marginBottom: '1.25rem' }}>
-        <div style={{ height: 110, background: 'linear-gradient(135deg,rgba(99,102,241,0.55),rgba(139,92,246,0.45) 55%,rgba(6,182,212,0.35))' }} />
+        <div data-testid="profile-banner" style={{ height: 130, background: coverBackground(profile.cover_color, profile.cover_image) }} />
         <div style={{ padding: '0 1.75rem 1.5rem', marginTop: -48 }}>
           <div style={{ display: 'flex', alignItems: 'flex-end', gap: 18, flexWrap: 'wrap' }}>
             <div style={{ borderRadius: '50%', padding: 4, background: 'var(--bg-card)', display: 'inline-flex' }}>

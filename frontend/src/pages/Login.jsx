@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { passkeySupported, loginWithPasskey, passkeyErrorText } from '../components/passkey';
 
 /* ─── Animated canvas background ─────────────────────────────────────────── */
 function ParticleCanvas() {
@@ -179,7 +180,7 @@ function HelpModal({ onClose }) {
 
 /* ─── Main Login Component ────────────────────────────────────────────────── */
 export default function Login() {
-  const { login }  = useAuth();
+  const { login, loginWithToken } = useAuth();
   const navigate   = useNavigate();
   const [form, setForm]       = useState({ email: '', password: '' });
   const [error, setError]     = useState('');
@@ -188,6 +189,7 @@ export default function Login() {
   const [showPwd, setShowPwd]  = useState(false);
   const [focused, setFocused]  = useState('');
   const [mounted, setMounted]  = useState(false);
+  const [bioBusy, setBioBusy] = useState(false);
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
@@ -214,6 +216,17 @@ export default function Login() {
     try { await login(form.email, form.password); navigate('/'); }
     catch (err) { setError(err.response?.data?.error || 'Invalid email or password'); }
     finally { setLoading(false); }
+  };
+
+  // Fingerprint / face / screen-lock sign-in (set up in Edit Profile → Accounts)
+  const handleBiometric = async () => {
+    setError(''); setBioBusy(true);
+    try {
+      const { token, user } = await loginWithPasskey();
+      loginWithToken(token, user);
+      navigate('/');
+    } catch (err) { setError(passkeyErrorText(err)); }
+    finally { setBioBusy(false); }
   };
 
   const handleGoogle = () => {
@@ -495,6 +508,15 @@ export default function Login() {
               </svg>
               Continue with Google
             </button>
+
+            {/* Fingerprint button */}
+            {passkeySupported() && (
+              <button type="button" className="google-btn" onClick={handleBiometric} disabled={bioBusy}
+                style={{ marginBottom: '1.25rem', opacity: bioBusy ? 0.7 : 1 }}>
+                <span style={{ fontSize: 18 }}>👆</span>
+                {bioBusy ? 'Waiting for fingerprint…' : 'Sign in with fingerprint'}
+              </button>
+            )}
 
             {/* Divider */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: '1.25rem' }}>

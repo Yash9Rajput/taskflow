@@ -7,6 +7,8 @@ import useMyProfile from '../components/useMyProfile';
 import PhotoCropper from '../components/PhotoCropper';
 import SelectOther from '../components/SelectOther';
 import LinkRow from '../components/LinkRow';
+import BannerTab from '../components/BannerTab';
+import AccountsTab from '../components/AccountsTab';
 
 const COUNTRIES = ['India','United States','United Kingdom','Canada','Australia','Germany','France','Singapore','United Arab Emirates','Nepal','Bangladesh','Sri Lanka','Pakistan','Japan','China','Netherlands','Ireland','Sweden','Switzerland','New Zealand','South Africa','Brazil'];
 const DEGREES   = ['Bachelor of Technology','Bachelor of Engineering','Bachelor of Science','Bachelor of Computer Applications','Master of Technology','Master of Science','Master of Computer Applications','MBA','Diploma'];
@@ -16,8 +18,11 @@ const YEARS     = Array.from({ length: 16 }, (_, i) => String(2020 + i));   // a
 const TABS = [
   { id: 'basic',      icon: '👤', label: 'Basic Info' },
   { id: 'details',    icon: '🛠', label: 'Skills & Links' },
+  { id: 'banner',     icon: '🖼', label: 'Banner' },
   { id: 'visibility', icon: '🔒', label: 'Visibility' },
+  { id: 'accounts',   icon: '🔐', label: 'Accounts' },
 ];
+const INSTANT_TABS = ['banner', 'accounts'];   // these save on their own, so no Save button
 
 const Label = ({ children, required }) => (
   <label style={{ display: 'block', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-3)', marginBottom: 6 }}>
@@ -39,6 +44,7 @@ export default function EditProfile() {
   const [cropFile, setCropFile]   = useState(null);   // file waiting to be cropped
   const [linkNote, setLinkNote]   = useState('');
   const [avatar, setAvatar] = useState(null);
+  const [cover, setCover]   = useState({ color: '', image: null });
   const fileRef = useRef(null);
 
   useEffect(() => {
@@ -52,6 +58,7 @@ export default function EditProfile() {
       handle: profile.handle, card_public: profile.card_public,
     });
     setAvatar(profile.avatar);
+    setCover({ color: profile.cover_color || '', image: profile.cover_image || null });
   }, [profile]);
 
   if (loading || (!form && !loadError)) return <Spinner />;
@@ -144,7 +151,7 @@ export default function EditProfile() {
           </button>
           <div style={{ height: 1, background: 'var(--border)', margin: '6px 0 8px' }} />
           {TABS.map(t => (
-            <button key={t.id} onClick={() => setTab(t.id)}
+            <button key={t.id} onClick={() => { setTab(t.id); setMsg(null); }}
               style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left', padding: '10px 12px', marginBottom: 3, borderRadius: 'var(--r-sm)', cursor: 'pointer', fontFamily: 'var(--font-b)', fontSize: 14, fontWeight: 500,
                 border: `1px solid ${tab === t.id ? 'rgba(99,102,241,0.3)' : 'transparent'}`,
                 background: tab === t.id ? 'rgba(99,102,241,0.14)' : 'transparent',
@@ -232,6 +239,12 @@ export default function EditProfile() {
             </>
           )}
 
+          {tab === 'banner' && (
+            <BannerTab cover={cover} setMsg={setMsg} onChange={(color, image) => setCover({ color: color || '', image: image || null })} />
+          )}
+
+          {tab === 'accounts' && <AccountsTab profile={profile} onEditUsername={() => { setTab('visibility'); setMsg(null); }} />}
+
           {tab === 'visibility' && (
             <>
               <h2 style={{ fontFamily: 'var(--font-d)', fontSize: 22, fontWeight: 700 }}>Visibility</h2>
@@ -273,7 +286,7 @@ export default function EditProfile() {
           )}
 
           {/* status + save */}
-          {msg && (
+          {msg && tab !== 'accounts' && (
             <div style={{ marginTop: '1rem', padding: '10px 14px', borderRadius: 'var(--r-sm)', fontSize: 13,
               background: msg.type === 'ok' ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)',
               border: `1px solid ${msg.type === 'ok' ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}`,
@@ -281,10 +294,12 @@ export default function EditProfile() {
               {msg.type === 'ok' ? '✓ ' : '⚠ '}{msg.text}
             </div>
           )}
-          <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: '1.25rem' }}>
-            <button className="btn" onClick={() => navigate('/profile')}>Cancel</button>
-            <button className="btn btn-primary" onClick={save} disabled={saving}>{saving ? 'Saving…' : '💾 Save Changes'}</button>
-          </div>
+          {!INSTANT_TABS.includes(tab) && (
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: '1.25rem' }}>
+              <button className="btn" onClick={() => navigate('/profile')}>Cancel</button>
+              <button className="btn btn-primary" onClick={save} disabled={saving}>{saving ? 'Saving…' : '💾 Save Changes'}</button>
+            </div>
+          )}
         </div>
       </div>
 

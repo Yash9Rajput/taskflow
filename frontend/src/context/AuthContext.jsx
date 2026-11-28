@@ -51,6 +51,13 @@ export function AuthProvider({ children }) {
     return u;
   }, []);
 
+  // Used by fingerprint login: the server already verified the user and returned a token.
+  const loginWithToken = useCallback((token, u) => {
+    saveSession(token, u);
+    setUser(u);
+    return u;
+  }, []);
+
   const signup = useCallback(async (name, email, password, role) => {
     const res = await api.post('/auth/signup', { name, email, password, role });
     const { token, user: u } = res.data;
@@ -74,7 +81,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, signup, logout, updateUser }}>
+    <AuthContext.Provider value={{ user, loading, login, loginWithToken, signup, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );
