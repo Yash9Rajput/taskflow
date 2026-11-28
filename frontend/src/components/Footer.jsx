@@ -1,15 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import BrandLogo from './BrandLogo';
 
-const Logo = () => (
-  <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
-    <rect width="64" height="64" rx="14" fill="url(#fl2)"/>
-    <defs><linearGradient id="fl2" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse"><stop stopColor="#6366f1"/><stop offset="1" stopColor="#8b5cf6"/></linearGradient></defs>
-    <rect x="18" y="20" width="28" height="5" rx="2.5" fill="white"/>
-    <rect x="29.5" y="20" width="5" height="24" rx="2.5" fill="white"/>
-    <circle cx="48" cy="16" r="4" fill="#c4b5fd"/>
-  </svg>
-);
+const Logo = () => <BrandLogo size={24} />;
 
 function FooterColumn({ title, children }) {
   const [open, setOpen] = useState(false);
