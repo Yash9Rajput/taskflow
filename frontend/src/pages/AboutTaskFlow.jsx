@@ -42,42 +42,42 @@ export default function AboutTaskFlow() {
   const [openFaq, setOpenFaq] = useState(null);
 
   const features = [
-    { icon: '🔐', title: 'Secure Auth', desc: 'JWT-based authentication with role-based access control. Admin and Member roles with granular permissions.', color: '#6366f1' },
+    { icon: '🔐', title: 'Secure Auth', desc: 'JWT-based sign-in with password, Google or fingerprint, plus role-based access for Admins and Members.', color: '#6366f1' },
     { icon: '📋', title: 'Task Management', desc: 'Create, assign, and track tasks with priority levels, due dates, and real-time status updates.', color: '#8b5cf6' },
     { icon: '📁', title: 'Project Spaces', desc: 'Organize work into dedicated project spaces with team members, progress tracking, and task filtering.', color: '#06b6d4' },
     { icon: '📊', title: 'Visual Dashboard', desc: 'Real-time charts and graphs including donut charts, bar charts, progress bars, and activity trends.', color: '#10b981' },
     { icon: '👥', title: 'Team Management', desc: 'Invite members, manage roles, view per-member task stats, and track individual progress.', color: '#f59e0b' },
     { icon: '📝', title: 'Smart Notes', desc: 'Rich note-taking with tags, file attachments, search, save/feed sections, and share functionality.', color: '#ec4899' },
-    { icon: '✦ ', title: 'AI Assistant', desc: 'Integrated AI powered by Claude. Ask questions, upload documents, get intelligent project insights.', color: '#a78bfa' },
-    { icon: '🎨', title: 'Themes', desc: 'Multiple visual themes: Dark, Light, and Midnight — switch anytime with the theme toggle.', color: '#34d399' },
+    { icon: '✦ ', title: 'AI Assistant', desc: 'FlowPilot AI powered by Groq. Ask questions, attach an image, get intelligent project insights.', color: '#a78bfa' },
+    { icon: '🎨', title: 'Themes', desc: 'Multiple visual themes, a collapsible sidebar, and notifications for due and assigned tasks.', color: '#34d399' },
   ];
 
   const values = [
     { icon: '🚀', title: 'Speed First',    text: 'Built for teams that move fast. Every interaction is optimized for zero friction.',                      color: '#6366f1' },
     { icon: '🔒', title: 'Trust & Safety', text: 'Role-based permissions ensure every team member only accesses what they should.',                       color: '#10b981' },
-    { icon: '🌍', title: 'Openness',       text: 'Built with open standards, deployed on Railway, accessible from anywhere in the world.',               color: '#06b6d4' },
+    { icon: '🌍', title: 'Openness',       text: 'Built with open standards, deployed on Vercel and Render, accessible from anywhere in the world.',               color: '#06b6d4' },
     { icon: '💡', title: 'Clarity',        text: 'Clean UI that makes complex team data instantly understandable through well-designed visualizations.',  color: '#f59e0b' },
     { icon: '🤝', title: 'Collaboration',  text: 'Every feature is designed with teams in mind — not just individuals.',                                 color: '#ec4899' },
-    { icon: '⚡', title: 'Reliability',   text: 'PostgreSQL-backed persistence on Railway ensures your data is always safe and available.',             color: '#a78bfa' },
+    { icon: '⚡', title: 'Reliability',   text: 'PostgreSQL-backed persistence ensures your data is always safe and available.',             color: '#a78bfa' },
   ];
 
   const faqs = [
-    { q: 'Is TaskFlow free to use?',                     a: 'TaskFlow is free for all users. The live deployment runs on Railway\'s free tier with PostgreSQL storage.' },
+    { q: 'Is TaskFlow free to use?',                     a: 'TaskFlow is free for all users. The live deployment runs on free tiers of Vercel and Render with PostgreSQL storage, so the first request after a quiet period can take a few seconds.' },
     { q: 'What is the difference between Admin and Member?', a: 'Admins can create projects, assign tasks, manage team members, and delete content. Members can view assigned tasks and update their own task progress only.' },
     { q: 'Who is the Developer role?',                   a: 'The Developer is the application creator (Yash Rajput). This special account has god-mode access — able to delete any project, task, or member across the platform.' },
     { q: 'Can I use TaskFlow on mobile?',                a: 'Yes! TaskFlow is a PWA (Progressive Web App). You can install it to your home screen on Android and iOS for a native-app experience.' },
-    { q: 'How does the AI Assistant work?',              a: 'The AI section is powered by the Anthropic Claude API. You can ask questions, upload files/images, and get intelligent responses about project management, writing, and more.' },
-    { q: 'Is my data safe?',                             a: 'All passwords are bcrypt-hashed. JWTs are used for session management. The database runs on Railway\'s managed PostgreSQL with daily backups.' },
+    { q: 'How does the AI Assistant work?',              a: 'The AI section is powered by the Groq API. You can ask questions, attach an image, and get intelligent responses about project management, writing, and more.' },
+    { q: 'Is my data safe?',                             a: 'All passwords are bcrypt-hashed. JWTs are used for session management. Your data lives in a hosted PostgreSQL database, and traffic is encrypted over HTTPS.' },
   ];
 
   return (
     <div style={{ maxWidth: 900, margin: '0 auto' }}>
       {/* Hero */}
       <div style={{ textAlign: 'center', padding: '4rem 0 3rem', position: 'relative' }}>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 14px', borderRadius: 999, background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.25)', fontSize: 12, fontWeight: 600, color: '#a5b4fc', marginBottom: '1.5rem', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 14px', borderRadius: 999, background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.25)', fontSize: 12, fontWeight: 600, color: 'var(--accent)', marginBottom: '1.5rem', textTransform: 'uppercase', letterSpacing: '0.1em' }}>
           ⬡ About TaskFlow
         </div>
-        <h1 style={{ fontFamily: 'var(--font-d)', fontSize: 52, fontWeight: 700, lineHeight: 1.1, marginBottom: '1.5rem', background: 'linear-gradient(135deg,#eeeeff,#a5b4fc)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
+        <h1 style={{ fontFamily: 'var(--font-d)', fontSize: 52, fontWeight: 700, lineHeight: 1.1, marginBottom: '1.5rem', background: 'linear-gradient(135deg,var(--text),var(--accent))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
           Where Teams Get<br />Things Done.
         </h1>
         <p style={{ fontSize: 17, color: 'var(--text-2)', lineHeight: 1.8, maxWidth: 600, margin: '0 auto 2.5rem' }}>
@@ -100,10 +100,10 @@ export default function AboutTaskFlow() {
       {/* Intro */}
       <Section icon="📖" title="What is TaskFlow?">
         <div style={{ fontSize: 15, color: 'var(--text-2)', lineHeight: 1.9, marginBottom: '1.5rem' }}>
-          TaskFlow is a full-stack web application designed to help teams of any size manage their projects, track task progress, and collaborate efficiently. From the first line of code to a live Railway deployment, it was built as a complete production-grade system with real authentication, a real database, and a real-time dashboard.
+          TaskFlow is a full-stack web application designed to help teams of any size manage their projects, track task progress, and collaborate efficiently. From the first line of code to a live deployment, it was built as a complete production-grade system with real authentication, a real database, and a real-time dashboard.
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-          {[['🔧 Built With', 'React, Node.js, Express, PostgreSQL, JWT'], ['🚀 Deployed On', 'Railway — live, always-on cloud infrastructure'], ['🎨 Designed For', 'Speed, clarity, and modern dark aesthetics'], ['🔐 Secured With', 'bcryptjs passwords, JWT sessions, RBAC']].map(([t, v]) => (
+          {[['🔧 Built With', 'React, Node.js, Express, PostgreSQL, JWT'], ['🚀 Deployed On', 'Vercel (frontend) and Render (API + PostgreSQL)'], ['🎨 Designed For', 'Speed, clarity, and modern dark aesthetics'], ['🔐 Secured With', 'bcryptjs passwords, JWT sessions, RBAC']].map(([t, v]) => (
             <div key={t} style={{ padding: '1rem', borderRadius: 'var(--r-md)', background: 'rgba(255,255,255,0.03)', border: '1px solid var(--border)' }}>
               <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 4 }}>{t}</div>
               <div style={{ fontSize: 12, color: 'var(--text-2)' }}>{v}</div>

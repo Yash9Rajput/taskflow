@@ -2,9 +2,8 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
-import Navbar          from './components/Navbar';
-import Footer          from './components/Footer';
 import CursorGlow      from './components/CursorGlow';
+import AppShell, { GuestShell } from './components/AppShell';
 
 // Auth pages
 import Login           from './pages/Login';
@@ -29,6 +28,10 @@ import PublicCard      from './pages/PublicCard';
 import AboutTaskFlow   from './pages/AboutTaskFlow';
 import AboutDeveloper  from './pages/AboutDeveloper';
 import PrivacyPolicy   from './pages/PrivacyPolicy';
+import FAQ             from './pages/FAQ';
+import Contact         from './pages/Contact';
+import Timeline        from './pages/Timeline';
+import Feedback        from './pages/Feedback';
 
 import './index.css';
 
@@ -40,16 +43,7 @@ function AppLayout() {
   const { user, loading } = useAuth();
   if (loading) return null;
   if (!user) return <Navigate to="/login" replace />;
-  return (
-    <div style={{ minHeight:'100vh', background:'var(--bg)', display:'flex', flexDirection:'column' }}>
-      <CursorGlow />
-      <Navbar />
-      <div className="page-wrap" style={{flex:1}}>
-        <Outlet />
-      </div>
-      <Footer />
-    </div>
-  );
+  return <AppShell />;
 }
 
 function PublicLayout({ children }) {
@@ -61,17 +55,11 @@ function PublicLayout({ children }) {
   );
 }
 
+// Static pages (FAQ, Privacy…) are public: signed-in users get the sidebar layout, visitors a simple header.
 function StaticLayout() {
-  return (
-    <div style={{minHeight:'100vh',background:'var(--bg)',display:'flex',flexDirection:'column'}}>
-      <CursorGlow/>
-      <Navbar/>
-      <div className="page-wrap" style={{flex:1}}>
-        <Outlet/>
-      </div>
-      <Footer/>
-    </div>
-  );
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  return user ? <AppShell /> : <GuestShell />;
 }
 
 // Redirect already-logged-in users away from auth pages
@@ -116,6 +104,9 @@ export default function App() {
               <Route path="/about"     element={<AboutTaskFlow/>}  />
               <Route path="/developer" element={<AboutDeveloper/>} />
               <Route path="/privacy"   element={<PrivacyPolicy/>}  />
+              <Route path="/faq"       element={<FAQ/>}            />
+              <Route path="/contact"   element={<Contact/>}        />
+              <Route path="/timeline"  element={<Timeline/>}       />
             </Route>
 
             {/* ── Authenticated app ───────────────────────────────────────── */}
@@ -126,6 +117,7 @@ export default function App() {
               <Route path="/team"     element={<Team/>}       />
               <Route path="/notes"    element={<Notes/>}      />
               <Route path="/ai"       element={<AI/>}         />
+              <Route path="/feedback" element={<Feedback/>}   />
               <Route path="/profile"      element={<Profile/>}      />
               <Route path="/profile/edit" element={<EditProfile/>}  />
               <Route path="/profile/card" element={<ProfileCard/>}  />

@@ -24,15 +24,15 @@ export default function AboutDeveloper() {
     { name: 'Express.js',   color: '#6366f1' }, { name: 'PostgreSQL', color: '#3b82f6' },
     { name: 'JavaScript',   color: '#f59e0b' }, { name: 'Python',    color: '#a78bfa' },
     { name: 'REST APIs',    color: '#ec4899' }, { name: 'JWT Auth',  color: '#34d399' },
-    { name: 'Git & GitHub', color: '#8b5cf6' }, { name: 'Railway',   color: '#f97316' },
+    { name: 'Git & GitHub', color: '#8b5cf6' }, { name: 'Render',    color: '#f97316' },
     { name: 'SQL',          color: '#06b6d4' }, { name: 'CSS',       color: '#6366f1' },
   ];
 
   const projects = [
-    { icon: '⬡', title: 'TaskFlow',        desc: 'Full-stack team task manager with AI integration, RBAC, real-time dashboard, and Railway deployment.',  tech: 'React · Node · PostgreSQL · Rest APIs', color: '#6366f1' },
-    { icon: '🔐', title: 'Auth System',    desc: 'JWT-based authentication with role-based access, refresh tokens, and bcrypt password hashing.',           tech: 'Node.js · Express · JWT · bcryptjs',   color: '#8b5cf6' },
+    { icon: '⬡', title: 'TaskFlow',        desc: 'Full-stack team task manager with AI integration, RBAC, real-time dashboard, and Vercel + Render deployment.',  tech: 'React · Node · PostgreSQL · Rest APIs', color: '#6366f1' },
+    { icon: '🔐', title: 'Auth System',    desc: 'JWT-based authentication with role-based access, fingerprint sign-in, and bcrypt password hashing.',           tech: 'Node.js · Express · JWT · bcryptjs',   color: '#8b5cf6' },
     { icon: '📊', title: 'Dashboard UI',   desc: 'Responsive analytics dashboard with donut charts, bar charts, sparklines, and animated data viz.',        tech: 'React · CSS · SVG Charts',             color: '#06b6d4' },
-    { icon: '✦',  title: 'AI Integration', desc: 'Embedded Claude AI assistant with file upload, multi-turn conversation, and contextual project awareness.',tech: 'React · Anthropic API · Streams',       color: '#a78bfa' },
+    { icon: '✦',  title: 'AI Integration', desc: 'Embedded Groq-powered AI assistant with image upload, multi-turn conversation, and contextual project awareness.',tech: 'React · Groq API · Node',       color: '#a78bfa' },
   ];
 
   return (
@@ -65,7 +65,7 @@ export default function AboutDeveloper() {
               <h2 style={{ fontFamily: 'var(--font-d)', fontSize: 24, fontWeight: 700 }}>Yash Rajput</h2>
               {/* <span style={{ padding: '3px 10px', borderRadius: 999, background: 'rgba(16,185,129,0.15)', border: '1px solid rgba(16,185,129,0.25)', fontSize: 11, fontWeight: 600, color: '#34d399' }}>Available for Work</span> */}
             </div>
-            <div style={{ fontSize: 14, color: '#a5b4fc', fontWeight: 500, marginBottom: '0.75rem' }}>Full-Stack Developer & AI Engineer</div>
+            <div style={{ fontSize: 14, color: 'var(--accent)', fontWeight: 500, marginBottom: '0.75rem' }}>Full-Stack Developer & AI Engineer</div>
             <p style={{ fontSize: 13.5, color: 'var(--text-2)', lineHeight: 1.85, marginBottom: '1.25rem' }}>
               A passionate full-stack developer from India who loves turning complex problems into clean, beautiful software. I build end-to-end applications — from database schema to pixel-perfect UI — with a focus on developer experience and real-world usability.
             </p>
@@ -76,7 +76,7 @@ export default function AboutDeveloper() {
             {/* Contact links */}
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <a href="mailto:rajput.kyar@gmail.com"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 16px', borderRadius: 'var(--r-sm)', background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.25)', color: '#a5b4fc', fontSize: 13, fontWeight: 500, textDecoration: 'none', transition: 'all 0.2s' }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 16px', borderRadius: 'var(--r-sm)', background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.25)', color: 'var(--accent)', fontSize: 13, fontWeight: 500, textDecoration: 'none', transition: 'all 0.2s' }}
                 onMouseEnter={e => { e.currentTarget.style.background = 'rgba(99,102,241,0.22)'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
                 onMouseLeave={e => { e.currentTarget.style.background = 'rgba(99,102,241,0.12)'; e.currentTarget.style.transform = 'none'; }}>
                 📧 rajput.kyar@gmail.com

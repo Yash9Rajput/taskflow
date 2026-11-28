@@ -59,6 +59,9 @@ async function initPostgres() {
   try { await pool.query('CREATE INDEX IF NOT EXISTS webauthn_user_idx ON webauthn_credentials (user_id)'); } catch (e) { /* ignore */ }
   // Clean up membership rows that point to projects which no longer exist (they inflated the project count)
   try { await pool.query('DELETE FROM project_members WHERE project_id NOT IN (SELECT id FROM projects)'); } catch (e) { console.error('orphan cleanup:', e.message); }
+  // VoiceBox feedback + notification read-state
+  await pool.query(`CREATE TABLE IF NOT EXISTS feedback (id TEXT PRIMARY KEY, user_id TEXT, name TEXT, email TEXT, subject TEXT NOT NULL, message TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS notification_reads (user_id TEXT NOT NULL, nkey TEXT NOT NULL, PRIMARY KEY (user_id, nkey))`);
   console.log('PostgreSQL ready');
 }
 
@@ -84,6 +87,8 @@ async function initSqlite() {
   }
   rawDb.run(`CREATE TABLE IF NOT EXISTS webauthn_credentials(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,public_key TEXT NOT NULL,counter INTEGER NOT NULL DEFAULT 0,transports TEXT,name TEXT,created_at TEXT NOT NULL DEFAULT(datetime('now')),last_used_at TEXT)`);
   try { rawDb.run('DELETE FROM project_members WHERE project_id NOT IN (SELECT id FROM projects)'); } catch (e) { /* ignore */ }
+  rawDb.run(`CREATE TABLE IF NOT EXISTS feedback(id TEXT PRIMARY KEY,user_id TEXT,name TEXT,email TEXT,subject TEXT NOT NULL,message TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')))`);
+  rawDb.run(`CREATE TABLE IF NOT EXISTS notification_reads(user_id TEXT NOT NULL,nkey TEXT NOT NULL,PRIMARY KEY(user_id,nkey))`);
   persist();
   console.log('SQLite ready (sql.js)');
 }
