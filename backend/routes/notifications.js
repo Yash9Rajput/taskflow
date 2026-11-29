@@ -46,6 +46,25 @@ async function derived(userId) {
       items.push({ key: `assigned:${t.id}`, type: 'assigned', title: 'New task assigned', text: `${t.creator_name || 'Someone'} assigned you “${t.title}”${where}.`, link: '/tasks', time: created, rank: 2 });
     }
   }
+
+  // scheduled meetings (Orbit): reminders the same day, shortly before, and while live
+  try {
+    const since = new Date(now - 8 * 3600000).toISOString();
+    const ms = await db.prepare(
+      `SELECT id, code, title, start_at, duration_min FROM meetings
+        WHERE kind = 'scheduled' AND start_at >= ?
+          AND (host_id = ? OR id IN (SELECT meeting_id FROM meeting_guests WHERE user_id = ?))`
+    ).all(since, userId, userId);
+    const left = (ms_) => { const m = Math.max(1, Math.round(ms_ / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${m} min`; };
+    for (const m of ms) {
+      const start = Date.parse(m.start_at), end = start + (m.duration_min || 60) * 60000, diff = start - now;
+      if (!start || now > end) continue;
+      const link = `/meet/${m.code}`, t = m.title || 'Meeting';
+      if (diff > 15 * 60000 && diff <= 12 * 3600000) items.push({ key: `meet:${m.id}:today`, type: 'meeting', title: 'Meeting today', text: `“${t}” starts in ${left(diff)}.`, link, time: start, rank: 1 });
+      else if (diff > 0 && diff <= 15 * 60000) items.push({ key: `meet:${m.id}:soon`, type: 'meeting', title: 'Meeting starting soon', text: `“${t}” starts in ${left(diff)}. Tap to join.`, link, time: start, rank: 0 });
+      else if (diff <= 0) items.push({ key: `meet:${m.id}:live`, type: 'meeting', title: 'Meeting is live', text: `“${t}” is happening now. Tap to join.`, link, time: start, rank: 0 });
+    }
+  } catch (e) { /* meetings table not ready yet */ }
   return items;
 }
 

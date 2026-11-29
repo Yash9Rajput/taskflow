@@ -10,6 +10,7 @@ const META = {
   task:     { icon: 'tasks',  color: '#a5b4fc', bg: 'rgba(99,102,241,0.16)' },
   project:  { icon: 'folder', color: '#67e8f9', bg: 'rgba(6,182,212,0.14)' },
   team:     { icon: 'team',   color: '#34d399', bg: 'rgba(16,185,129,0.14)' },
+  meeting:  { icon: 'video',  color: '#f472b6', bg: 'rgba(236,72,153,0.14)' },
   feedback: { icon: 'mail',   color: '#fbbf24', bg: 'rgba(245,158,11,0.14)' },
 };
 

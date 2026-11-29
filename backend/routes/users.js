@@ -332,6 +332,7 @@ router.use('/webauthn', require('./webauthn'));
 // Notification bell + VoiceBox feedback
 router.use('/notifications', require('./notifications'));
 router.use('/feedback', require('./feedback'));
+router.use('/meetings', require('./meetings'));
 
 // GET /api/users/public/:handle — no login; only works if the user turned their card public
 router.get('/public/:handle', async (req, res) => {

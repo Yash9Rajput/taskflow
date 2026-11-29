@@ -10,6 +10,7 @@ const SECTIONS = [
   { label: 'Project Hub',     to: '/projects', text: 'Projects',  icon: 'folder' },
   { label: 'Tasks Overview',  to: '/tasks',    text: 'Tasks',     icon: 'tasks' },
   { label: 'Team Workspace',  to: '/team',     text: 'Team',      icon: 'team' },
+  { label: 'FlowSphere',      to: '/orbit',    text: 'Syncora',   icon: 'video' },
   { label: 'Activity Feed',   to: '/notes',    text: 'Notes',     icon: 'notes' },
   { label: 'FlowPilot',       to: '/ai',       text: 'TaskFlow AI', icon: 'sparkle' },
   { label: 'VoiceBox',        to: '/feedback', text: 'Feedback',  icon: 'voice' },

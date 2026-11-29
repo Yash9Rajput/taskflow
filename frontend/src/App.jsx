@@ -32,6 +32,8 @@ import FAQ             from './pages/FAQ';
 import Contact         from './pages/Contact';
 import Timeline        from './pages/Timeline';
 import Feedback        from './pages/Feedback';
+import Orbit           from './pages/Orbit';
+import MeetingRoom     from './pages/MeetingRoom';
 
 import './index.css';
 
@@ -60,6 +62,13 @@ function StaticLayout() {
   const { user, loading } = useAuth();
   if (loading) return null;
   return user ? <AppShell /> : <GuestShell />;
+}
+
+// Full-screen pages for signed-in users (the meeting room has no sidebar)
+function RequireAuth({ children }) {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  return user ? children : <Navigate to="/login" replace />;
 }
 
 // Redirect already-logged-in users away from auth pages
@@ -118,10 +127,14 @@ export default function App() {
               <Route path="/notes"    element={<Notes/>}      />
               <Route path="/ai"       element={<AI/>}         />
               <Route path="/feedback" element={<Feedback/>}   />
+              <Route path="/orbit"    element={<Orbit/>}      />
               <Route path="/profile"      element={<Profile/>}      />
               <Route path="/profile/edit" element={<EditProfile/>}  />
               <Route path="/profile/card" element={<ProfileCard/>}  />
             </Route>
+
+            {/* Live meeting room — full screen, signed-in users only */}
+            <Route path="/meet/:code" element={<RequireAuth><MeetingRoom/></RequireAuth>} />
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

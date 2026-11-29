@@ -69,6 +69,8 @@ async function initPostgres() {
   for (const c of ['reply TEXT', 'replied_at TIMESTAMPTZ', 'replied_by TEXT', 'archived INTEGER NOT NULL DEFAULT 0']) {
     try { await pool.query(`ALTER TABLE feedback ADD COLUMN IF NOT EXISTS ${c}`); } catch (e) { /* ignore */ }
   }
+  await pool.query(`CREATE TABLE IF NOT EXISTS meetings (id TEXT PRIMARY KEY, code TEXT UNIQUE NOT NULL, title TEXT, host_id TEXT NOT NULL, kind TEXT NOT NULL, start_at TEXT, duration_min INTEGER, notes TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS meeting_guests (meeting_id TEXT NOT NULL, user_id TEXT NOT NULL, PRIMARY KEY (meeting_id, user_id))`);
   // Official developer accounts always have the admin role
   try { await pool.query("UPDATE users SET role = 'admin' WHERE LOWER(email) IN ('ry1555530@gmail.com', 'taskflow.invite@gmail.com', 'taskflowinvite@gmail.com')"); } catch (e) { console.error('dev role:', e.message); }
   console.log('PostgreSQL ready');
@@ -104,6 +106,8 @@ async function initSqlite() {
   for (const c of ['reply TEXT', 'replied_at TEXT', 'replied_by TEXT', 'archived INTEGER NOT NULL DEFAULT 0']) {
     try { rawDb.run(`ALTER TABLE feedback ADD COLUMN ${c}`); } catch (e) { /* column exists */ }
   }
+  rawDb.run(`CREATE TABLE IF NOT EXISTS meetings(id TEXT PRIMARY KEY,code TEXT UNIQUE NOT NULL,title TEXT,host_id TEXT NOT NULL,kind TEXT NOT NULL,start_at TEXT,duration_min INTEGER,notes TEXT,created_at TEXT NOT NULL DEFAULT(datetime('now')))`);
+  rawDb.run(`CREATE TABLE IF NOT EXISTS meeting_guests(meeting_id TEXT NOT NULL,user_id TEXT NOT NULL,PRIMARY KEY(meeting_id,user_id))`);
   try { rawDb.run("UPDATE users SET role = 'admin' WHERE LOWER(email) IN ('ry1555530@gmail.com', 'taskflow.invite@gmail.com', 'taskflowinvite@gmail.com')"); } catch (e) { /* ignore */ }
   persist();
   console.log('SQLite ready (sql.js)');
