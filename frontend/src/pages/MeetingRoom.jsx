@@ -150,7 +150,6 @@ export default function MeetingRoom() {
     api.get(`/users/meetings/${code}`).then(r => { if (!live) return; setMeeting(r.data.meeting); setPhase('lobby'); media.request(); })
       .catch(e => { if (!live) return; setError(e?.response?.data?.error || 'Could not open this meeting.'); setPhase('error'); });
     return () => { live = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [code]);
   useEffect(() => () => media.stop(), [media.stop]);                      // leaving the page turns camera/mic off
   useEffect(() => { const id = setInterval(() => setClock(new Date()), 20000); return () => clearInterval(id); }, []);
@@ -277,7 +276,6 @@ export default function MeetingRoom() {
       map.forEach(e => { try { e.pc.close(); } catch { /* ignore */ } });
       map.clear(); setPeers([]);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, code]);
 
   useEffect(() => { if (chatOpen) { setUnread(0); msgsEnd.current?.scrollIntoView({ block: 'end' }); } }, [chatOpen, messages]);
