@@ -62,6 +62,13 @@ async function initPostgres() {
   // VoiceBox feedback + notification read-state
   await pool.query(`CREATE TABLE IF NOT EXISTS feedback (id TEXT PRIMARY KEY, user_id TEXT, name TEXT, email TEXT, subject TEXT NOT NULL, message TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`);
   await pool.query(`CREATE TABLE IF NOT EXISTS notification_reads (user_id TEXT NOT NULL, nkey TEXT NOT NULL, PRIMARY KEY (user_id, nkey))`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS notifications (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, type TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, link TEXT, is_read INTEGER NOT NULL DEFAULT 0, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`);
+  try { await pool.query('CREATE INDEX IF NOT EXISTS notifications_user_idx ON notifications (user_id, created_at)'); } catch (e) { /* ignore */ }
+  await pool.query(`CREATE TABLE IF NOT EXISTS notification_dismissed (user_id TEXT NOT NULL, nkey TEXT NOT NULL, PRIMARY KEY (user_id, nkey))`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS notif_snap (user_id TEXT NOT NULL, kind TEXT NOT NULL, ref TEXT NOT NULL, sig TEXT, label TEXT, PRIMARY KEY (user_id, kind, ref))`);
+  for (const c of ['reply TEXT', 'replied_at TIMESTAMPTZ', 'replied_by TEXT']) {
+    try { await pool.query(`ALTER TABLE feedback ADD COLUMN IF NOT EXISTS ${c}`); } catch (e) { /* ignore */ }
+  }
   console.log('PostgreSQL ready');
 }
 
@@ -89,6 +96,12 @@ async function initSqlite() {
   try { rawDb.run('DELETE FROM project_members WHERE project_id NOT IN (SELECT id FROM projects)'); } catch (e) { /* ignore */ }
   rawDb.run(`CREATE TABLE IF NOT EXISTS feedback(id TEXT PRIMARY KEY,user_id TEXT,name TEXT,email TEXT,subject TEXT NOT NULL,message TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT(datetime('now')))`);
   rawDb.run(`CREATE TABLE IF NOT EXISTS notification_reads(user_id TEXT NOT NULL,nkey TEXT NOT NULL,PRIMARY KEY(user_id,nkey))`);
+  rawDb.run(`CREATE TABLE IF NOT EXISTS notifications(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,type TEXT NOT NULL,title TEXT NOT NULL,body TEXT NOT NULL,link TEXT,is_read INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT(datetime('now')))`);
+  rawDb.run(`CREATE TABLE IF NOT EXISTS notification_dismissed(user_id TEXT NOT NULL,nkey TEXT NOT NULL,PRIMARY KEY(user_id,nkey))`);
+  rawDb.run(`CREATE TABLE IF NOT EXISTS notif_snap(user_id TEXT NOT NULL,kind TEXT NOT NULL,ref TEXT NOT NULL,sig TEXT,label TEXT,PRIMARY KEY(user_id,kind,ref))`);
+  for (const c of ['reply TEXT', 'replied_at TEXT', 'replied_by TEXT']) {
+    try { rawDb.run(`ALTER TABLE feedback ADD COLUMN ${c}`); } catch (e) { /* column exists */ }
+  }
   persist();
   console.log('SQLite ready (sql.js)');
 }
