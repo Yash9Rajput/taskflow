@@ -83,7 +83,7 @@ router.post('/', authenticate, async (req, res) => {
 router.get('/', authenticate, async (req, res) => {
   try {
     if (!isDev(req.user.email)) return res.status(403).json({ error: 'Developers only' });
-    const rows = await getDb().prepare('SELECT id, name, email, subject, message, created_at, reply, replied_at FROM feedback ORDER BY created_at DESC LIMIT 200').all();
+    const rows = await getDb().prepare('SELECT id, name, email, subject, message, created_at, reply, replied_at, archived FROM feedback ORDER BY created_at DESC LIMIT 200').all();
     res.json({ feedback: rows });
   } catch (err) {
     console.error('Feedback list error:', err);
@@ -101,10 +101,20 @@ router.delete('/:id', authenticate, adminOnly, async (req, res) => {
   } catch (err) { console.error('Feedback delete error:', err); res.status(500).json({ error: 'Internal server error' }); }
 });
 
-// DELETE /api/users/feedback  — clear everything
+// POST /api/users/feedback/archive  { id } | { all: true } — move to Feedback history (Received → History)
+router.post('/archive', authenticate, adminOnly, async (req, res) => {
+  try {
+    const db = getDb();
+    if (req.body?.all) await db.prepare('UPDATE feedback SET archived = 1 WHERE archived = 0').run();
+    else await db.prepare('UPDATE feedback SET archived = 1 WHERE id = ?').run(String(req.body?.id || ''));
+    res.json({ ok: true });
+  } catch (err) { console.error('Feedback archive error:', err); res.status(500).json({ error: 'Internal server error' }); }
+});
+
+// DELETE /api/users/feedback  — permanently clear the whole Feedback history
 router.delete('/', authenticate, adminOnly, async (req, res) => {
   try {
-    await getDb().prepare('DELETE FROM feedback').run();
+    await getDb().prepare('DELETE FROM feedback WHERE archived = 1').run();
     res.json({ ok: true });
   } catch (err) { console.error('Feedback clear error:', err); res.status(500).json({ error: 'Internal server error' }); }
 });
@@ -132,7 +142,7 @@ router.post('/:id/reply', authenticate, adminOnly, async (req, res) => {
       return res.status(e.code === 'NO_KEY' ? 503 : 502).json({ error: e.code === 'NO_KEY' ? e.message : 'The email could not be sent. Please try again in a moment.' });
     }
 
-    await db.prepare('UPDATE feedback SET reply = ?, replied_at = CURRENT_TIMESTAMP, replied_by = ? WHERE id = ?').run(message, req.user.name, f.id);
+    await db.prepare('UPDATE feedback SET reply = ?, replied_at = CURRENT_TIMESTAMP, replied_by = ?, archived = 1 WHERE id = ?').run(message, req.user.name, f.id);
     if (f.user_id) { try { await addNotification(f.user_id, { type: 'feedback', title: 'Reply to your feedback', text: `${req.user.name} replied to your message about ${f.subject}. Check your email.`, link: '/feedback' }); } catch (e) { /* optional */ } }
     res.json({ ok: true, replied_at: new Date().toISOString() });
   } catch (err) {

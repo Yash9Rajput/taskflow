@@ -11,6 +11,17 @@ const Label = ({ children }) => (
   <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--text-2)', marginBottom: 6 }}>{children}</label>
 );
 
+const SectionHead = ({ title, count, open, onToggle, action }) => (
+  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+    <button type="button" onClick={onToggle} aria-expanded={open}
+      style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text)', padding: 0, fontFamily: 'var(--font-d)' }}>
+      <span style={{ display: 'inline-flex', transition: 'transform .2s', transform: open ? 'none' : 'rotate(-90deg)' }}><Icon name="chevron" size={18} /></span>
+      <span className="section-title" style={{ margin: 0 }}>{title}{count !== null && count !== undefined ? ` (${count})` : ''}</span>
+    </button>
+    {open && action && <button type="button" className="tf-link-btn" onClick={action.onClick}>{action.label}</button>}
+  </div>
+);
+
 export default function Feedback() {
   const { user } = useAuth();
   const isDev = isDevEmail(user?.email);
@@ -23,6 +34,9 @@ export default function Feedback() {
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [rnote, setRnote] = useState(null);
+  const [showInbox, setShowInbox] = useState(true);
+  const [showHistory, setShowHistory] = useState(false);
+  const [flash, setFlash] = useState(null);
 
   useEffect(() => {
     if (!isDev) return;
@@ -30,13 +44,28 @@ export default function Feedback() {
   }, [isDev, note]);
 
   const reload = () => api.get('/users/feedback').then(r => setInbox(r.data.feedback || [])).catch(() => {});
+  const received = (inbox || []).filter(f => !f.archived);
+  const history = (inbox || []).filter(f => f.archived);
+
+  // Received → History (keeps the message, just tidies the inbox)
+  const archive = async (id) => {
+    setInbox(l => (l || []).map(x => x.id === id ? { ...x, archived: 1 } : x));
+    if (openId === id) setOpenId(null);
+    try { await api.post('/users/feedback/archive', { id }); } catch { reload(); }
+  };
+  const archiveAll = async () => {
+    if (!window.confirm('Move all received feedback to Feedback history?')) return;
+    setInbox(l => (l || []).map(x => ({ ...x, archived: 1 })));
+    try { await api.post('/users/feedback/archive', { all: true }); } catch { reload(); }
+  };
+  // History → deleted for good
   const remove = async (id) => {
     setInbox(l => (l || []).filter(x => x.id !== id));
     try { await api.delete(`/users/feedback/${id}`); } catch { reload(); }
   };
-  const clearAll = async () => {
-    if (!window.confirm('Delete all received feedback? This cannot be undone.')) return;
-    setInbox([]);
+  const clearHistory = async () => {
+    if (!window.confirm('Permanently delete all Feedback history? This cannot be undone.')) return;
+    setInbox(l => (l || []).filter(x => !x.archived));
     try { await api.delete('/users/feedback'); } catch { reload(); }
   };
   const toggle = (id) => { setOpenId(o => (o === id ? null : id)); setDraft(''); setRnote(null); };
@@ -45,8 +74,10 @@ export default function Feedback() {
     setSending(true); setRnote(null);
     try {
       const { data } = await api.post(`/users/feedback/${f.id}/reply`, { message: draft });
-      setInbox(l => l.map(x => x.id === f.id ? { ...x, reply: draft.trim(), replied_at: data.replied_at } : x));
-      setDraft(''); setRnote({ type: 'ok', text: `Reply emailed to ${f.email}.` });
+      setInbox(l => l.map(x => x.id === f.id ? { ...x, reply: draft.trim(), replied_at: data.replied_at, archived: 1 } : x));
+      setDraft(''); setOpenId(null);
+      if (!f.archived) { setFlash(`Reply emailed to ${f.email}. The message was moved to Feedback history.`); setTimeout(() => setFlash(null), 6000); }
+      else setRnote({ type: 'ok', text: `Reply emailed to ${f.email}.` });
     } catch (err) {
       setRnote({ type: 'err', text: err?.response?.data?.error || 'Could not send the reply.' });
     } finally { setSending(false); }
@@ -64,6 +95,42 @@ export default function Feedback() {
     } catch (err) {
       setNote({ type: 'err', text: err?.response?.data?.error || 'Could not send your message. Please try again.' });
     } finally { setBusy(false); }
+  };
+
+  const renderCard = (f, mode) => {
+    const open = openId === f.id;
+    return (
+      <div key={f.id} className="card tf-fb-card" style={{ padding: '1rem 1.25rem', marginBottom: 10 }} onClick={() => toggle(f.id)}>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
+          <span className="badge">{f.subject}</span>
+          <span style={{ fontSize: 13, fontWeight: 600 }}>{f.name}</span>
+          <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{f.email}</span>
+          {f.reply && <span className="badge" style={{ color: '#34d399' }}>✓ Replied</span>}
+          <span style={{ fontSize: 11, color: 'var(--text-3)', marginLeft: 'auto' }}>{new Date(f.created_at).toLocaleString()}</span>
+          <button type="button" className="tf-x" aria-label={mode === 'history' ? 'Delete from history' : 'Move to history'} title={mode === 'history' ? 'Delete permanently' : 'Move to history'}
+            onClick={(e) => { e.stopPropagation(); mode === 'history' ? remove(f.id) : archive(f.id); }}><Icon name="close" size={14} /></button>
+        </div>
+        <div style={{ fontSize: 13.5, color: 'var(--text-2)', lineHeight: 1.65, whiteSpace: 'pre-line', wordBreak: 'break-word' }}>{f.message}</div>
+
+        {open && (
+          <div onClick={(e) => e.stopPropagation()} style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--border)' }}>
+            {f.reply && (
+              <div style={{ marginBottom: 12, padding: '10px 14px', borderRadius: 'var(--r-sm)', background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.25)', fontSize: 13, color: 'var(--text-2)', whiteSpace: 'pre-line' }}>
+                <div style={{ fontSize: 11, color: '#34d399', marginBottom: 4 }}>Your reply{f.replied_at ? ` · ${new Date(f.replied_at).toLocaleString()}` : ''}</div>
+                {f.reply}
+              </div>
+            )}
+            <Label>{f.reply ? 'Send another reply' : `Reply to ${f.name || 'sender'}`} — sent from taskflow.invite@gmail.com</Label>
+            <textarea value={draft} onChange={e => setDraft(e.target.value.slice(0, 3000))} rows={4} placeholder="Write your reply…" style={{ resize: 'vertical', minHeight: 90 }} />
+            {rnote && <div role="status" style={{ marginTop: 8, fontSize: 12.5, color: rnote.type === 'ok' ? '#34d399' : '#fca5a5' }}>{rnote.type === 'ok' ? '✓ ' : '⚠ '}{rnote.text}</div>}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 10 }}>
+              <button type="button" className="btn btn-primary btn-sm" disabled={sending} onClick={() => sendReply(f)}><Icon name="send" size={14} /> {sending ? 'Sending…' : 'Send reply'}</button>
+            </div>
+          </div>
+        )}
+        {!open && <div style={{ marginTop: 8, fontSize: 11.5, color: 'var(--text-3)' }}>{f.reply ? 'Click to view your reply or reply again' : 'Click to reply'}</div>}
+      </div>
+    );
   };
 
   return (
@@ -108,46 +175,26 @@ export default function Feedback() {
 
       {isDev && (
         <div style={{ marginTop: '2rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-            <div className="section-title" style={{ margin: 0 }}>Received feedback {inbox ? `(${inbox.length})` : ''}</div>
-            {inbox && inbox.length > 0 && <button type="button" className="tf-link-btn" onClick={clearAll}>Clear all</button>}
-          </div>
-          {inbox && inbox.length === 0 && <div className="card" style={{ padding: '1.25rem', color: 'var(--text-2)', fontSize: 13.5 }}>Nothing yet.</div>}
-          {(inbox || []).map(f => {
-            const open = openId === f.id;
-            return (
-              <div key={f.id} className="card tf-fb-card" style={{ padding: '1rem 1.25rem', marginBottom: 10 }} onClick={() => toggle(f.id)}>
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: 6 }}>
-                  <span className="badge">{f.subject}</span>
-                  <span style={{ fontSize: 13, fontWeight: 600 }}>{f.name}</span>
-                  <span style={{ fontSize: 12, color: 'var(--text-3)' }}>{f.email}</span>
-                  {f.reply && <span className="badge" style={{ color: '#34d399' }}>✓ Replied</span>}
-                  <span style={{ fontSize: 11, color: 'var(--text-3)', marginLeft: 'auto' }}>{new Date(f.created_at).toLocaleString()}</span>
-                  <button type="button" className="tf-x" aria-label="Delete feedback" title="Delete"
-                    onClick={(e) => { e.stopPropagation(); remove(f.id); }}><Icon name="close" size={14} /></button>
-                </div>
-                <div style={{ fontSize: 13.5, color: 'var(--text-2)', lineHeight: 1.65, whiteSpace: 'pre-line', wordBreak: 'break-word' }}>{f.message}</div>
+          <SectionHead title="Received feedback" count={inbox ? received.length : null} open={showInbox} onToggle={() => setShowInbox(o => !o)}
+            action={received.length > 0 ? { label: 'Clear all', onClick: archiveAll } : null} />
+          {showInbox && (
+            <>
+              {flash && <div role="status" style={{ marginBottom: 10, padding: '10px 14px', borderRadius: 'var(--r-sm)', fontSize: 13, background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.3)', color: '#34d399' }}>✓ {flash}</div>}
+              {inbox && received.length === 0 && <div className="card" style={{ padding: '1.25rem', color: 'var(--text-2)', fontSize: 13.5 }}>Nothing new. Handled messages are in Feedback history.</div>}
+              {received.map(f => renderCard(f, 'received'))}
+            </>
+          )}
 
-                {open && (
-                  <div onClick={(e) => e.stopPropagation()} style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--border)' }}>
-                    {f.reply && (
-                      <div style={{ marginBottom: 12, padding: '10px 14px', borderRadius: 'var(--r-sm)', background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.25)', fontSize: 13, color: 'var(--text-2)', whiteSpace: 'pre-line' }}>
-                        <div style={{ fontSize: 11, color: '#34d399', marginBottom: 4 }}>Your reply{f.replied_at ? ` · ${new Date(f.replied_at).toLocaleString()}` : ''}</div>
-                        {f.reply}
-                      </div>
-                    )}
-                    <Label>{f.reply ? 'Send another reply' : `Reply to ${f.name || 'sender'}`} — sent from taskflow.invite@gmail.com</Label>
-                    <textarea value={draft} onChange={e => setDraft(e.target.value.slice(0, 3000))} rows={4} placeholder="Write your reply…" style={{ resize: 'vertical', minHeight: 90 }} />
-                    {rnote && <div role="status" style={{ marginTop: 8, fontSize: 12.5, color: rnote.type === 'ok' ? '#34d399' : '#fca5a5' }}>{rnote.type === 'ok' ? '✓ ' : '⚠ '}{rnote.text}</div>}
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 10 }}>
-                      <button type="button" className="btn btn-primary btn-sm" disabled={sending} onClick={() => sendReply(f)}><Icon name="send" size={14} /> {sending ? 'Sending…' : 'Send reply'}</button>
-                    </div>
-                  </div>
-                )}
-                {!open && <div style={{ marginTop: 8, fontSize: 11.5, color: 'var(--text-3)' }}>Click to reply</div>}
-              </div>
-            );
-          })}
+          <div style={{ marginTop: '1.75rem' }}>
+            <SectionHead title="Feedback history" count={inbox ? history.length : null} open={showHistory} onToggle={() => setShowHistory(o => !o)}
+              action={history.length > 0 ? { label: 'Clear all history', onClick: clearHistory } : null} />
+            {showHistory && (
+              <>
+                {inbox && history.length === 0 && <div className="card" style={{ padding: '1.25rem', color: 'var(--text-2)', fontSize: 13.5 }}>No history yet. Replied and cleared messages show up here.</div>}
+                {history.map(f => renderCard(f, 'history'))}
+              </>
+            )}
+          </div>
         </div>
       )}
     </div>

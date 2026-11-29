@@ -66,7 +66,7 @@ async function initPostgres() {
   try { await pool.query('CREATE INDEX IF NOT EXISTS notifications_user_idx ON notifications (user_id, created_at)'); } catch (e) { /* ignore */ }
   await pool.query(`CREATE TABLE IF NOT EXISTS notification_dismissed (user_id TEXT NOT NULL, nkey TEXT NOT NULL, PRIMARY KEY (user_id, nkey))`);
   await pool.query(`CREATE TABLE IF NOT EXISTS notif_snap (user_id TEXT NOT NULL, kind TEXT NOT NULL, ref TEXT NOT NULL, sig TEXT, label TEXT, PRIMARY KEY (user_id, kind, ref))`);
-  for (const c of ['reply TEXT', 'replied_at TIMESTAMPTZ', 'replied_by TEXT']) {
+  for (const c of ['reply TEXT', 'replied_at TIMESTAMPTZ', 'replied_by TEXT', 'archived INTEGER NOT NULL DEFAULT 0']) {
     try { await pool.query(`ALTER TABLE feedback ADD COLUMN IF NOT EXISTS ${c}`); } catch (e) { /* ignore */ }
   }
   // Official developer accounts always have the admin role
@@ -101,7 +101,7 @@ async function initSqlite() {
   rawDb.run(`CREATE TABLE IF NOT EXISTS notifications(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,type TEXT NOT NULL,title TEXT NOT NULL,body TEXT NOT NULL,link TEXT,is_read INTEGER NOT NULL DEFAULT 0,created_at TEXT NOT NULL DEFAULT(datetime('now')))`);
   rawDb.run(`CREATE TABLE IF NOT EXISTS notification_dismissed(user_id TEXT NOT NULL,nkey TEXT NOT NULL,PRIMARY KEY(user_id,nkey))`);
   rawDb.run(`CREATE TABLE IF NOT EXISTS notif_snap(user_id TEXT NOT NULL,kind TEXT NOT NULL,ref TEXT NOT NULL,sig TEXT,label TEXT,PRIMARY KEY(user_id,kind,ref))`);
-  for (const c of ['reply TEXT', 'replied_at TEXT', 'replied_by TEXT']) {
+  for (const c of ['reply TEXT', 'replied_at TEXT', 'replied_by TEXT', 'archived INTEGER NOT NULL DEFAULT 0']) {
     try { rawDb.run(`ALTER TABLE feedback ADD COLUMN ${c}`); } catch (e) { /* column exists */ }
   }
   try { rawDb.run("UPDATE users SET role = 'admin' WHERE LOWER(email) IN ('ry1555530@gmail.com', 'taskflow.invite@gmail.com', 'taskflowinvite@gmail.com')"); } catch (e) { /* ignore */ }
