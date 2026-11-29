@@ -69,6 +69,8 @@ async function initPostgres() {
   for (const c of ['reply TEXT', 'replied_at TIMESTAMPTZ', 'replied_by TEXT']) {
     try { await pool.query(`ALTER TABLE feedback ADD COLUMN IF NOT EXISTS ${c}`); } catch (e) { /* ignore */ }
   }
+  // Official developer accounts always have the admin role
+  try { await pool.query("UPDATE users SET role = 'admin' WHERE LOWER(email) IN ('ry1555530@gmail.com', 'taskflow.invite@gmail.com', 'taskflowinvite@gmail.com')"); } catch (e) { console.error('dev role:', e.message); }
   console.log('PostgreSQL ready');
 }
 
@@ -102,6 +104,7 @@ async function initSqlite() {
   for (const c of ['reply TEXT', 'replied_at TEXT', 'replied_by TEXT']) {
     try { rawDb.run(`ALTER TABLE feedback ADD COLUMN ${c}`); } catch (e) { /* column exists */ }
   }
+  try { rawDb.run("UPDATE users SET role = 'admin' WHERE LOWER(email) IN ('ry1555530@gmail.com', 'taskflow.invite@gmail.com', 'taskflowinvite@gmail.com')"); } catch (e) { /* ignore */ }
   persist();
   console.log('SQLite ready (sql.js)');
 }

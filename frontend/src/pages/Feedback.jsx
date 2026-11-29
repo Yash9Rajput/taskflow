@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import api from '../api';
 import { useAuth } from '../context/AuthContext';
 import Icon from '../components/Icons';
+import { isDevEmail } from '../devs';
 
 const SUBJECTS = ['TaskFlow', 'Project Hub', 'Tasks Overview', 'Team Workspace', 'Activity Feed', 'FlowPilot', 'Profile & Account', 'Others'];
 const MAX = 1500;
@@ -12,6 +13,7 @@ const Label = ({ children }) => (
 
 export default function Feedback() {
   const { user } = useAuth();
+  const isDev = isDevEmail(user?.email);
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -23,9 +25,9 @@ export default function Feedback() {
   const [rnote, setRnote] = useState(null);
 
   useEffect(() => {
-    if (user?.role !== 'admin') return;
+    if (!isDev) return;
     api.get('/users/feedback').then(r => setInbox(r.data.feedback || [])).catch(() => setInbox([]));
-  }, [user?.role, note]);
+  }, [isDev, note]);
 
   const reload = () => api.get('/users/feedback').then(r => setInbox(r.data.feedback || [])).catch(() => {});
   const remove = async (id) => {
@@ -104,7 +106,7 @@ export default function Feedback() {
         </div>
       </form>
 
-      {user?.role === 'admin' && (
+      {isDev && (
         <div style={{ marginTop: '2rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
             <div className="section-title" style={{ margin: 0 }}>Received feedback {inbox ? `(${inbox.length})` : ''}</div>

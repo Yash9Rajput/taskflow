@@ -5,8 +5,8 @@ import { useTheme } from '../context/ThemeContext';
 import { Avatar } from './UI';
 import Icon from './Icons';
 import NotificationBell from './NotificationBell';
+import { isDevEmail } from '../devs';
 
-const DEV_EMAILS = ['ry1555530@gmail.com', 'rajput.kyar@gmail.com'];
 
 export default function Topbar({ onToggle, mobile }) {
   const { user, logout } = useAuth();
@@ -14,7 +14,7 @@ export default function Topbar({ onToggle, mobile }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
-  const isDev = DEV_EMAILS.includes(user?.email);
+  const isDev = isDevEmail(user?.email);
 
   useEffect(() => {
     const h = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };

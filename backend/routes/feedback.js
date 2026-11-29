@@ -1,10 +1,11 @@
-// VoiceBox — feedback from signed-in users. Admins can read what was sent.
+// VoiceBox — feedback from signed-in users. Only the official developer accounts (backend/devs.js) can read and answer it.
 const express = require('express');
 const https = require('https');
 const crypto = require('crypto');
 const { getDb } = require('../db/database');
 const { authenticate } = require('../middleware/auth');
 const { addNotification } = require('./notifications');
+const { isDev } = require('../devs');
 const router = express.Router();
 
 const SUBJECTS = ['TaskFlow', 'Project Hub', 'Tasks Overview', 'Team Workspace', 'Activity Feed', 'FlowPilot', 'Profile & Account', 'Others'];
@@ -81,7 +82,7 @@ router.post('/', authenticate, async (req, res) => {
 
 router.get('/', authenticate, async (req, res) => {
   try {
-    if (req.user.role !== 'admin') return res.status(403).json({ error: 'Admins only' });
+    if (!isDev(req.user.email)) return res.status(403).json({ error: 'Developers only' });
     const rows = await getDb().prepare('SELECT id, name, email, subject, message, created_at, reply, replied_at FROM feedback ORDER BY created_at DESC LIMIT 200').all();
     res.json({ feedback: rows });
   } catch (err) {
@@ -90,7 +91,7 @@ router.get('/', authenticate, async (req, res) => {
   }
 });
 
-const adminOnly = (req, res, next) => (req.user.role === 'admin' ? next() : res.status(403).json({ error: 'Admins only' }));
+const adminOnly = (req, res, next) => (isDev(req.user.email) ? next() : res.status(403).json({ error: 'Developers only' }));
 
 // DELETE /api/users/feedback/:id  — remove one message
 router.delete('/:id', authenticate, adminOnly, async (req, res) => {

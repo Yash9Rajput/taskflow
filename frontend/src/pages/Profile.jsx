@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { Avatar, Spinner } from '../components/UI';
 import useMyProfile from '../components/useMyProfile';
 import { coverBackground } from '../components/cover';
+import { isDevEmail } from '../devs';
 
-const DEV_EMAILS = ['ry1555530@gmail.com', 'rajput.kyar@gmail.com'];
 
 const Row = ({ icon, label, value }) => value ? (
   <div style={{ display: 'flex', gap: 12, padding: '10px 0', borderBottom: '1px solid var(--border)', alignItems: 'flex-start' }}>
@@ -33,7 +33,7 @@ export default function Profile() {
     </div>
   );
 
-  const isDev = DEV_EMAILS.includes(profile.email);
+  const isDev = isDevEmail(profile.email);
   const memberSince = profile.created_at ? new Date(profile.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long' }) : '';
   const education = [profile.degree, profile.branch].filter(Boolean).join(' · ');
 
