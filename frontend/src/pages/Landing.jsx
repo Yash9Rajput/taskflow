@@ -54,9 +54,9 @@ const Av = ({ c, t }) => <span className="mk-av" style={{ background: c }}>{t}</
 
 function BoardMock() {
   const cols = [
-    { n: 'To do', c: '#94a3b8', cards: [['Design onboarding', 'High', '#f43f5e', 'A', '#6366f1'], ['Write API docs', 'Low', '#10b981', 'R', '#ec4899']] },
-    { n: 'In progress', c: '#f59e0b', cards: [['Build meeting room', 'High', '#f43f5e', 'Y', '#8b5cf6'], ['Fix login bug', 'Med', '#f59e0b', 'S', '#06b6d4'], ['Sprint planning', 'Med', '#f59e0b', 'A', '#6366f1']] },
-    { n: 'Done', c: '#10b981', cards: [['Set up database', 'Low', '#10b981', 'Y', '#8b5cf6'], ['Launch beta', 'High', '#f43f5e', 'R', '#ec4899']] },
+    { n: 'To do', c: '#94a3b8', cards: [['Design onboarding', 'High', '#f43f5e', 'A', '#6366f1'], ['Write API docs', 'Low', '#10b981', 'R', '#3b82f6']] },
+    { n: 'In progress', c: '#f59e0b', cards: [['Build meeting room', 'High', '#f43f5e', 'Y', '#4f46e5'], ['Fix login bug', 'Med', '#f59e0b', 'S', '#06b6d4'], ['Sprint planning', 'Med', '#f59e0b', 'A', '#6366f1']] },
+    { n: 'Done', c: '#10b981', cards: [['Set up database', 'Low', '#10b981', 'Y', '#4f46e5'], ['Launch beta', 'High', '#f43f5e', 'R', '#3b82f6']] },
   ];
   return (
     <div className="mk-board">
@@ -89,7 +89,7 @@ function DashMock() {
           <div className="mk-bars">{[40, 62, 48, 80, 66, 92, 74].map((h, i) => <span key={i} style={{ height: `${h}%`, animationDelay: `${i * 0.1}s` }} />)}</div>
         </div>
         <div className="mk-panel mk-ring-p">
-          <div className="mk-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,.1)" strokeWidth="3.4" /><circle cx="18" cy="18" r="15.5" fill="none" stroke="url(#lg1)" strokeWidth="3.4" strokeLinecap="round" strokeDasharray="97.4" strokeDashoffset="28" transform="rotate(-90 18 18)" /><defs><linearGradient id="lg1"><stop offset="0" stopColor="#6366f1" /><stop offset="1" stopColor="#c084fc" /></linearGradient></defs></svg><b>71%</b></div>
+          <div className="mk-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,.1)" strokeWidth="3.4" /><circle cx="18" cy="18" r="15.5" fill="none" stroke="url(#lg1)" strokeWidth="3.4" strokeLinecap="round" strokeDasharray="97.4" strokeDashoffset="28" transform="rotate(-90 18 18)" /><defs><linearGradient id="lg1"><stop offset="0" stopColor="#6366f1" /><stop offset="1" stopColor="#60a5fa" /></linearGradient></defs></svg><b>71%</b></div>
           <small>Completed</small>
         </div>
       </div>
@@ -120,7 +120,7 @@ function AIMock() {
 }
 
 function MeetMock() {
-  const t = [['Yash', '#6366f1'], ['Aarav', '#ec4899'], ['Riya', '#10b981'], ['Sam', '#f59e0b']];
+  const t = [['Yash', '#6366f1'], ['Aarav', '#3b82f6'], ['Riya', '#10b981'], ['Sam', '#f59e0b']];
   return (
     <div className="mk-meet">
       <div className="mk-tiles">
@@ -143,7 +143,7 @@ function TeamMock() {
     <div className="mk-team">
       <div className="mk-panel">
         <div className="mk-panel-h">Project · Website launch</div>
-        {[['Yash', 'Owner', '#8b5cf6', 88], ['Aarav', 'Member', '#ec4899', 64], ['Riya', 'Member', '#10b981', 47], ['Sam', 'Member', '#f59e0b', 72]].map((m, i) => (
+        {[['Yash', 'Owner', '#4f46e5', 88], ['Aarav', 'Member', '#3b82f6', 64], ['Riya', 'Member', '#10b981', 47], ['Sam', 'Member', '#f59e0b', 72]].map((m, i) => (
           <div key={m[0]} className="mk-member"><Av c={m[2]} t={m[0][0]} /><span>{m[0]}<small>{m[1]}</small></span>
             <div className="mk-meter"><i style={{ width: `${m[3]}%`, animationDelay: `${i * 0.15}s` }} /></div></div>
         ))}
@@ -156,7 +156,7 @@ function TeamMock() {
 function NotesMock() {
   return (
     <div className="mk-notes">
-      {[['Sprint ideas', 'Voice notes, shared boards, dark mode…', '#6366f1'], ['Meeting notes', 'Action items agreed with the team', '#ec4899'], ['Launch checklist', 'Domain · SSL · analytics · announce', '#10b981'], ['Research', 'Competitor features to review', '#f59e0b']].map((n, i) => (
+      {[['Sprint ideas', 'Voice notes, shared boards, dark mode…', '#6366f1'], ['Meeting notes', 'Action items agreed with the team', '#3b82f6'], ['Launch checklist', 'Domain · SSL · analytics · announce', '#10b981'], ['Research', 'Competitor features to review', '#f59e0b']].map((n, i) => (
         <div key={n[0]} className="mk-note" style={{ borderTopColor: n[2], animationDelay: `${i * 0.2}s` }}><b>{n[0]}</b><span>{n[1]}</span></div>
       ))}
     </div>
@@ -175,7 +175,7 @@ function Frame({ children, title = 'taskflow.app' }) {
 /* ───────────── decorative backgrounds ───────────── */
 
 // drifting network of connected dots — "a team working together"
-function Constellation({ density = 15000, hue = 'rgba(167,139,250,' }) {
+function Constellation({ density = 15000, hue = 'rgba(129,140,248,' }) {
   const ref = useRef(null);
   useEffect(() => {
     const cv = ref.current; if (!cv) return undefined;
@@ -292,13 +292,13 @@ function Slideshow() {
 /* ───────────── content ───────────── */
 const FEATURES = [
   ['folder', 'Projects', 'Organise work into projects, invite teammates and keep everything for a goal in one place.', '#818cf8'],
-  ['tasks', 'Smart tasks', 'Statuses, priorities, due dates and owners. See what is on your plate in a click.', '#a78bfa'],
-  ['sparkle', 'AI assistant', 'Turn an idea into a plan. Let AI draft tasks, summarise and suggest next steps.', '#f472b6'],
+  ['tasks', 'Smart tasks', 'Statuses, priorities, due dates and owners. See what is on your plate in a click.', '#818cf8'],
+  ['sparkle', 'AI assistant', 'Turn an idea into a plan. Let AI draft tasks, summarise and suggest next steps.', '#38bdf8'],
   ['video', 'Orbit meetings', 'Instant or scheduled video calls with screen share, reactions and raise hand.', '#22d3ee'],
   ['bell', 'Live notifications', 'Know the moment a task is assigned, completed or a meeting starts.', '#fbbf24'],
   ['notes', 'Notes', 'Capture ideas and meeting notes next to the work they belong to.', '#34d399'],
   ['team', 'Teams', 'See who is working on what, with roles and progress at a glance.', '#fb7185'],
-  ['voice', 'VoiceBox', 'Share feedback straight with the developer and get a reply back in the app.', '#c084fc'],
+  ['voice', 'VoiceBox', 'Share feedback straight with the developer and get a reply back in the app.', '#60a5fa'],
 ];
 
 function StepArt({ k }) {
@@ -312,7 +312,7 @@ function StepArt({ k }) {
   );
   return (
     <div className="st-art"><div className="st-meet">
-      <div className="st-avs">{['#6366f1', '#ec4899', '#10b981', '#f59e0b'].map((c, i) => <b key={c} style={{ background: c }}>{'YARS'[i]}</b>)}</div>
+      <div className="st-avs">{['#6366f1', '#3b82f6', '#10b981', '#f59e0b'].map((c, i) => <b key={c} style={{ background: c }}>{'YARS'[i]}</b>)}</div>
       <div className="st-bub">Looks great — shipping today! 🎉</div>
     </div></div>
   );
@@ -326,15 +326,131 @@ const STEPS = [
 
 const NUMS = [
   { to: 8, pre: '', suf: '', label: 'tools in one workspace', c: '#818cf8', art: 'grid' },
-  { to: 8, pre: '', suf: '', label: 'people per Orbit meeting', c: '#f472b6', art: 'faces' },
+  { to: 8, pre: '', suf: '', label: 'people per Orbit meeting', c: '#38bdf8', art: 'faces' },
   { to: 0, pre: '$', suf: '', label: 'to get started', c: '#34d399', art: 'shine' },
   { to: 24, pre: '', suf: '/7', label: 'access from any device', c: '#22d3ee', art: 'clock' },
 ];
 function NumArt({ k, c }) {
   if (k === 'grid') return <div className="nm-grid">{Array.from({ length: 8 }).map((_, i) => <i key={i} style={{ animationDelay: `${i * .15}s`, background: c }} />)}</div>;
-  if (k === 'faces') return <div className="nm-faces">{['#6366f1', '#ec4899', '#10b981', '#f59e0b', '#06b6d4'].map((x, i) => <b key={x} style={{ background: x, animationDelay: `${i * .2}s` }}>{'YARSK'[i]}</b>)}<b className="more">+3</b></div>;
+  if (k === 'faces') return <div className="nm-faces">{['#6366f1', '#3b82f6', '#10b981', '#f59e0b', '#06b6d4'].map((x, i) => <b key={x} style={{ background: x, animationDelay: `${i * .2}s` }}>{'YARSK'[i]}</b>)}<b className="more">+3</b></div>;
   if (k === 'shine') return <div className="nm-free"><span>FREE</span></div>;
   return <div className="nm-clock"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="3" /><circle cx="20" cy="20" r="17" fill="none" stroke={c} strokeWidth="3" strokeLinecap="round" strokeDasharray="30 77" /></svg><i /></div>;
+}
+
+
+/* ───────────── hero backdrop: aurora light, spotlight beams, glowing horizon, film grain ───────────── */
+function HeroBackdrop() {
+  return (
+    <div className="hb" aria-hidden="true">
+      <div className="hb-aurora a1" /><div className="hb-aurora a2" /><div className="hb-aurora a3" />
+      <div className="hb-beams"><i /><i /><i /><i /><i /></div>
+      <div className="hb-spot" />
+      <div className="hb-horizon"><span /></div>
+      <div className="hb-grain" />
+    </div>
+  );
+}
+
+/* ───────────── demo video ─────────────
+   By default the demo is a scripted walkthrough drawn live in the page (no video file needed).
+   To use a real recording instead, put its address here: '/demo.mp4' (file in your public folder),
+   or a YouTube link such as 'https://www.youtube.com/watch?v=XXXXXXXXXXX'.                      */
+const DEMO_VIDEO = '';
+
+const SCENES = [
+  { k: 'Dashboard', cap: 'Open TaskFlow and see your whole day at a glance', ms: 5000 },
+  { k: 'Tasks', cap: 'Drag work across the board — To do, In progress, Done', ms: 7000 },
+  { k: 'AI', cap: 'Describe a goal and let the AI build your task list', ms: 6000 },
+  { k: 'Meetings', cap: 'Jump into an Orbit video meeting with one click', ms: 6000 },
+  { k: 'Teams', cap: 'Everyone stays in sync with live notifications', ms: 5000 },
+];
+const TOTAL = SCENES.reduce((a, s) => a + s.ms, 0);
+const starts = SCENES.reduce((arr, s, i) => { arr.push(i ? arr[i - 1] + SCENES[i - 1].ms : 0); return arr; }, []);
+
+function DemoBoard({ p }) {
+  const col = p < 0.28 ? 0 : p < 0.6 ? 1 : 2;
+  const mv = <div key={col} className="mk-card mv"><div className="mk-card-t">Build meeting room</div><div className="mk-card-f"><span className="mk-tag" style={{ color: '#f43f5e', background: '#f43f5e22' }}>High</span><Av c="#4f46e5" t="Y" /></div></div>;
+  const card = (t, tag, c, a, ac) => <div key={t} className="mk-card" style={{ animation: 'none' }}><div className="mk-card-t">{t}</div><div className="mk-card-f"><span className="mk-tag" style={{ color: c, background: `${c}22` }}>{tag}</span><Av c={ac} t={a} /></div></div>;
+  const cols = [
+    ['To do', '#94a3b8', [card('Write API docs', 'Low', '#10b981', 'R', '#3b82f6'), card('Design onboarding', 'High', '#f43f5e', 'A', '#6366f1')]],
+    ['In progress', '#f59e0b', [card('Fix login bug', 'Med', '#f59e0b', 'S', '#06b6d4')]],
+    ['Done', '#10b981', [card('Set up database', 'Low', '#10b981', 'Y', '#4f46e5')]],
+  ];
+  return (
+    <div className="mk-board dpb">
+      {cols.map(([n, c, cards], i) => (
+        <div key={n} className="mk-col"><div className="mk-col-h"><i style={{ background: c }} />{n}<b>{cards.length + (col === i ? 1 : 0)}</b></div>{col === i && mv}{cards}</div>
+      ))}
+      <svg className="dp-cursor" style={{ left: `${[14, 47, 80][col]}%` }} width="22" height="22" viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-3 6z" fill="#fff" stroke="#1e1b4b" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+      {p > 0.66 && <div className="dp-toast">🎉 Task completed</div>}
+    </div>
+  );
+}
+
+function DemoPlayer({ playKey, onStart }) {
+  const [t, setT] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [ended, setEnded] = useState(false);
+
+  useEffect(() => {
+    if (!playing) return undefined;
+    let last = performance.now();
+    const id = setInterval(() => { const n = performance.now(), dt = n - last; last = n; setT(v => Math.min(TOTAL, v + dt)); }, 100);
+    return () => clearInterval(id);
+  }, [playing]);
+  useEffect(() => { if (t >= TOTAL && playing) { setPlaying(false); setEnded(true); } }, [t, playing]);
+  useEffect(() => { if (playKey > 0) { setT(0); setEnded(false); setStarted(true); setPlaying(true); } }, [playKey]);
+
+  if (DEMO_VIDEO) {
+    const yt = DEMO_VIDEO.match(/(?:youtu\.be\/|v=)([\w-]{11})/);
+    return (
+      <div className="lp-frame dp"><div className="lp-frame-bar"><i /><i /><i /><span>taskflow.app · demo</span></div>
+        <div className="dp-stage real">{yt
+          ? <iframe title="TaskFlow demo" src={`https://www.youtube.com/embed/${yt[1]}?rel=0`} allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+          : <video src={DEMO_VIDEO} controls playsInline preload="metadata" />}</div></div>
+    );
+  }
+
+  const idx = Math.min(SCENES.length - 1, starts.findIndex((st, i) => t < st + SCENES[i].ms) < 0 ? SCENES.length - 1 : starts.findIndex((st, i) => t < st + SCENES[i].ms));
+  const p = Math.min(1, (t - starts[idx]) / SCENES[idx].ms);
+  const scene = [<DashMock />, <DemoBoard p={p} />, <AIMock />, <MeetMock />, <TeamMock />][idx];
+  const seek = (ms, play = true) => { setT(ms); setEnded(false); setStarted(true); if (play) setPlaying(true); };
+  const fmt = (ms) => `0:${String(Math.floor(ms / 1000)).padStart(2, '0')}`;
+  const toggle = () => { if (ended) seek(0); else { setStarted(true); setPlaying(v => !v); } };
+
+  return (
+    <div className="lp-frame dp">
+      <div className="lp-frame-bar"><i /><i /><i /><span>taskflow.app · demo</span></div>
+      <div className="dp-stage" onClick={started && !ended ? toggle : undefined}>
+        <div key={idx} className="dp-scene">{scene}</div>
+        <div className="dp-cap" key={`c${idx}`}>{SCENES[idx].cap}</div>
+        {!started && (
+          <div className="dp-over">
+            <button type="button" className="dp-play" onClick={toggle} aria-label="Play demo"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 001.5.86l10.5-6.5a1 1 0 000-1.72L9.5 4.64A1 1 0 008 5.5z" /></svg></button>
+            <b>Watch the 30-second demo</b><small>Dashboard · Tasks · AI · Meetings · Teams</small>
+          </div>
+        )}
+        {ended && (
+          <div className="dp-over">
+            <b>Ready to try it yourself?</b>
+            <div className="dp-over-btns"><button type="button" className="lp-btn" onClick={onStart}>Get started</button><button type="button" className="lp-btn ghost" onClick={toggle}>↺ Replay</button></div>
+          </div>
+        )}
+      </div>
+      <div className="dp-ctl">
+        <button type="button" className="dp-pp" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>
+          {playing ? <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg> : <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 001.5.86l10.5-6.5a1 1 0 000-1.72L9.5 4.64A1 1 0 008 5.5z" /></svg>}
+        </button>
+        <div className="dp-track" role="slider" aria-label="Demo progress" aria-valuemin={0} aria-valuemax={TOTAL} aria-valuenow={Math.round(t)} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); seek(((e.clientX - r.left) / r.width) * TOTAL, playing || !started ? true : false); }}>
+          <i style={{ width: `${(t / TOTAL) * 100}%` }} />
+          {starts.slice(1).map(st => <u key={st} style={{ left: `${(st / TOTAL) * 100}%` }} />)}
+        </div>
+        <span className="dp-time">{fmt(t)} / {fmt(TOTAL)}</span>
+      </div>
+      <div className="dp-chap">{SCENES.map((sc, i) => <button key={sc.k} type="button" className={i === idx && started ? 'on' : ''} onClick={() => seek(starts[i])}>{sc.k}</button>)}</div>
+    </div>
+  );
 }
 
 /* ───────────── page ───────────── */
@@ -342,6 +458,7 @@ export default function Landing() {
   const navigate = useNavigate();
   const root = useRef(null);
   const [scrolled, setScrolled] = useState(false);
+  const [demoKey, setDemoKey] = useState(0);
   useReveal(root);
   useEffect(() => {
     let raf = 0;
@@ -355,6 +472,11 @@ export default function Landing() {
     return () => { window.removeEventListener('scroll', on); cancelAnimationFrame(raf); };
   }, []);
   const start = () => navigate('/login');
+  const viewDemo = () => {
+    const el = document.querySelector('.dp-wrap');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => setDemoKey(k => k + 1), 700);
+  };
 
   return (
     <div className="lp" ref={root}>
@@ -369,17 +491,17 @@ export default function Landing() {
       </header>
 
       {/* hero */}
-      <section className="lp-hero bg-hero">
-        <div className="lp-orb o1" /><div className="lp-orb o2" /><div className="lp-orb o3" /><div className="lp-grid" />
-        <Constellation />
+      <section className="lp-hero bg-hero" onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`); e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`); }}>
+        <HeroBackdrop /><div className="lp-grid" />
+        <Constellation density={26000} />
         <div className="lp-hero-in">
           <div className="lp-hero-copy">
-            <span className="lp-pill rv"><i />Tasks · Teams · AI · Meetings — all in one place</span>
-            <h1 className="rv d1"><span className="hg">One workspace to</span> <RotatingWord /> <span className="hg">your team’s work.</span></h1>
+            <span className="lp-pill rv"><b>TASKFLOW</b>Tasks · Teams · AI · Meetings in one place</span>
+            <h1 className="rv d1"><span className="hg">One workspace to</span> <RotatingWord /> <span className="hl">your team’s work.</span></h1>
             <p className="rv d2">TaskFlow brings projects, tasks, notes, AI planning and video meetings together, so your team spends less time juggling tools and more time getting things done.</p>
             <div className="lp-cta rv d3">
               <button type="button" className="lp-btn" onClick={start}>Get started <span className="lp-arr"><Icon name="chevron" size={16} /></span></button>
-              <button type="button" className="lp-btn ghost" onClick={() => goTo('features')}>See features</button>
+              <button type="button" className="lp-btn ghost" onClick={viewDemo}><span className="lp-playic"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 001.5.86l12-7.5a1 1 0 000-1.72l-12-7.5A1 1 0 007 4.5z" /></svg></span>View demo</button>
             </div>
             <div className="lp-hero-note rv d4"><span><Icon name="check" size={15} /> Free to use</span><span><Icon name="check" size={15} /> No installation</span><span><Icon name="check" size={15} /> Works on any device</span></div>
           </div>
@@ -425,6 +547,16 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* demo video */}
+      <section className="lp-sec bg-demo" id="demo">
+        <div className="demo-aurora" /><div className="demo-beam" /><div className="demo-glow" /><div className="bg-dots" />
+        <div className="bokeh" aria-hidden="true">{Array.from({ length: 16 }).map((_, i) => <i key={i} style={{ left: `${(i * 37 + 8) % 96}%`, width: `${6 + (i * 7) % 16}px`, height: `${6 + (i * 7) % 16}px`, animationDuration: `${12 + (i * 5) % 14}s`, animationDelay: `-${(i * 3) % 14}s` }} />)}</div>
+        <div className="demo-chip c1"><Icon name="tasks" size={16} />Tasks</div><div className="demo-chip c2"><Icon name="sparkle" size={16} />AI plans</div>
+        <div className="demo-chip c3"><Icon name="video" size={16} />Meetings</div><div className="demo-chip c4"><Icon name="bell" size={16} />Live alerts</div>
+        <div className="lp-head rv"><span className="lp-kicker">Product demo</span><h2><span className="hg">Press play and see</span> <em>how it flows</em></h2><p>A 30-second walkthrough — from your dashboard to a finished task and a live meeting.</p></div>
+        <div className="dp-wrap rv rv-z d1"><div className="dp-ring"><DemoPlayer playKey={demoKey} onStart={start} /></div></div>
+      </section>
+
       {/* deep dives */}
       <section className="lp-sec bg-dive1">
         <div className="wm" aria-hidden="true">PLAN</div><div className="blob b1" /><div className="blob b2" />
@@ -461,7 +593,7 @@ export default function Landing() {
         <div className="lp-head rv"><span className="lp-kicker">How it works</span><h2><span className="hg">Up and running</span> <em>in three steps</em></h2><p>From sign-up to your first finished task in a few minutes.</p></div>
         <div className="lp-steps">
           <svg className="lp-path" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
-            <defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stopColor="#818cf8" /><stop offset=".5" stopColor="#f472b6" /><stop offset="1" stopColor="#22d3ee" /></linearGradient></defs>
+            <defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stopColor="#818cf8" /><stop offset=".5" stopColor="#38bdf8" /><stop offset="1" stopColor="#22d3ee" /></linearGradient></defs>
             <path id="stp" d="M20,30 C200,-10 300,70 500,30 S800,-10 980,30" fill="none" stroke="url(#pg)" strokeWidth="2.5" strokeDasharray="7 9" />
             <circle r="6" fill="#fff"><animateMotion dur="6s" repeatCount="indefinite"><mpath href="#stp" /></animateMotion></circle>
           </svg>
