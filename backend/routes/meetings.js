@@ -137,7 +137,8 @@ router.delete('/:code', authenticate, async (req, res) => {
 });
 
 // ───────────── live room ─────────────
-const pub = (p) => ({ id: p.cid, userId: p.userId, name: p.name, mic: p.mic, cam: p.cam });
+const pub = (p) => ({ id: p.cid, userId: p.userId, name: p.name, mic: p.mic, cam: p.cam, hand: !!p.hand, sharing: !!p.sharing });
+const REACTIONS = ['💖', '👍', '🎉', '👏', '😂', '😮', '😢', '🤔', '👎'];
 const send = (p, event, data) => { try { p.res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`); } catch (e) { /* closed */ } };
 const broadcast = (room, event, data, exceptCid) => { for (const p of room.values()) if (p.cid !== exceptCid) send(p, event, data); };
 
@@ -160,7 +161,7 @@ router.get('/:code/events', authenticate, async (req, res) => {
   res.flushHeaders?.();
   res.write(':ok\n\n');
 
-  const me = { cid, userId: req.user.id, name: req.user.name, res, mic: req.query.mic !== '0', cam: req.query.cam === '1' };
+  const me = { cid, userId: req.user.id, name: req.user.name, res, mic: req.query.mic !== '0', cam: req.query.cam === '1', hand: false, sharing: false, lastReact: 0 };
   send(me, 'welcome', { id: cid, peers: [...room.values()].map(pub) });
   broadcast(room, 'peer-joined', pub(me), cid);
   room.set(cid, me);
@@ -191,12 +192,24 @@ router.post('/:code/signal', authenticate, (req, res) => {
   res.json({ ok: true });
 });
 
-// POST /:code/state { cid, mic, cam }
+// POST /:code/state { cid, mic?, cam?, hand?, sharing? } — only the fields sent are changed
 router.post('/:code/state', authenticate, (req, res) => {
   const { room, p } = mine(req);
   if (!p) return res.status(404).json({ error: 'Not in this meeting' });
-  p.mic = !!req.body.mic; p.cam = !!req.body.cam;
-  broadcast(room, 'state', { id: p.cid, mic: p.mic, cam: p.cam }, p.cid);
+  for (const k of ['mic', 'cam', 'hand', 'sharing']) if (typeof req.body[k] === 'boolean') p[k] = req.body[k];
+  broadcast(room, 'state', pub(p), p.cid);
+  res.json({ ok: true });
+});
+
+// POST /:code/reaction { cid, emoji } — shown to everyone (including the sender)
+router.post('/:code/reaction', authenticate, (req, res) => {
+  const { room, p } = mine(req);
+  if (!p) return res.status(404).json({ error: 'Not in this meeting' });
+  if (!REACTIONS.includes(req.body.emoji)) return res.status(422).json({ error: 'Unknown reaction' });
+  const now = Date.now();
+  if (now - p.lastReact < 250) return res.json({ ok: true });      // light flood protection
+  p.lastReact = now;
+  broadcast(room, 'reaction', { id: p.cid, emoji: req.body.emoji });
   res.json({ ok: true });
 });
 
