@@ -54,7 +54,7 @@ export default function AboutDeveloper() {
           {/* Photo */}
           <div style={{ position: 'relative', flexShrink: 0 }}>
             <div style={{ width: 120, height: 120, borderRadius: 20, overflow: 'hidden', border: '3px solid rgba(99,102,241,0.4)', boxShadow: '0 0 40px rgba(31, 63, 61, 0.25)' }}>
-              <img src="/viraj_7.jpeg" alt="Yash Rajput" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }} onError={e => { e.target.style.display = 'none'; e.target.parentElement.innerHTML = '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#6366f1,#8b5cf6);font-size:40px;font-weight:700;color:white;font-family:var(--font-d)">Y</div>'; }} />
+              <img src="/viraj_8.jpeg" alt="Yash Rajput" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }} onError={e => { e.target.style.display = 'none'; e.target.parentElement.innerHTML = '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#6366f1,#8b5cf6);font-size:40px;font-weight:700;color:white;font-family:var(--font-d)">Y</div>'; }} />
             </div>
             <div style={{ position: 'absolute', bottom: -6, right: -6, width: 24, height: 24, borderRadius: '50%', background: '#10b981', border: '2px solid var(--bg-card)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10 }}>✓</div>
           </div>
@@ -75,11 +75,11 @@ export default function AboutDeveloper() {
 
             {/* Contact links */}
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <a href="mailto:rajput.kyar@gmail.com"
+              <a href="mailto:taskflow.invite@gmail.com"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 16px', borderRadius: 'var(--r-sm)', background: 'rgba(99,102,241,0.12)', border: '1px solid rgba(99,102,241,0.25)', color: 'var(--accent)', fontSize: 13, fontWeight: 500, textDecoration: 'none', transition: 'all 0.2s' }}
                 onMouseEnter={e => { e.currentTarget.style.background = 'rgba(99,102,241,0.22)'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
                 onMouseLeave={e => { e.currentTarget.style.background = 'rgba(99,102,241,0.12)'; e.currentTarget.style.transform = 'none'; }}>
-                📧 rajput.kyar@gmail.com
+                📧 taskflow.invite@gmail.com
               </a>
               <a href="https://linkedin.com/in/yash9rajput/" target="_blank" rel="noreferrer"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 16px', borderRadius: 'var(--r-sm)', background: 'rgba(6,182,212,0.1)', border: '1px solid rgba(6,182,212,0.25)', color: '#67e8f9', fontSize: 13, fontWeight: 500, textDecoration: 'none', transition: 'all 0.2s' }}
@@ -87,6 +87,7 @@ export default function AboutDeveloper() {
                 onMouseLeave={e => { e.currentTarget.style.background = 'rgba(6,182,212,0.1)'; e.currentTarget.style.transform = 'none'; }}>
                 🔗 linkedin/yashrajput
               </a>
+{/*               
               <a href="https://github.com/Yash9Rajput" target="_blank" rel="noreferrer"
                 style={{ display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 16px', borderRadius: 'var(--r-sm)', background: 'rgba(139,92,246,0.1)', border: '1px solid rgba(139,92,246,0.25)', color: '#c4b5fd', fontSize: 13, fontWeight: 500, textDecoration: 'none', transition: 'all 0.2s' }}
                 onMouseEnter={e => { e.currentTarget.style.background = 'rgba(139,92,246,0.2)'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
@@ -98,7 +99,8 @@ export default function AboutDeveloper() {
                 onMouseEnter={e => { e.currentTarget.style.background = 'rgba(6, 182, 212, 0.2)'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
                 onMouseLeave={e => { e.currentTarget.style.background = 'rgba(6, 182, 212, 0.1)'; e.currentTarget.style.transform = 'none'; }}>
                 📄 Resume
-              </a>
+              </a> */}
+              
             </div>
           </div>
         </div>
@@ -160,7 +162,7 @@ export default function AboutDeveloper() {
         <h3 style={{ fontFamily: 'var(--font-d)', fontSize: 20, fontWeight: 700, marginBottom: '0.75rem' }}>Want to work together?</h3>
         <p style={{ fontSize: 14, color: 'var(--text-2)', marginBottom: '1.5rem' }}>I'm open to collaborations, freelance projects, and full-time opportunities.</p>
         <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <a href="mailto:rajput.kyar@gmail.com" className="btn btn-primary" style={{ padding: '10px 22px', fontSize: 13, textDecoration: 'none' }}>📧 Email Me</a>
+          <a href="mailto:taskflow.invite@gmail.com" className="btn btn-primary" style={{ padding: '10px 22px', fontSize: 13, textDecoration: 'none' }}>📧 Email Me</a>
           <a href="https://linkedin.com/in/yash9rajput/" target="_blank" rel="noreferrer" className="btn" style={{ padding: '10px 22px', fontSize: 13, textDecoration: 'none' }}>🔗 LinkedIn</a>
           <Link to="/" className="btn" style={{ padding: '10px 22px', fontSize: 13 }}>Open TaskFlow →</Link>
         </div>

@@ -1,7 +1,7 @@
 import React from 'react';
 import Icon from '../components/Icons';
 
-const EMAIL = 'rajput.kyar@gmail.com';
+const EMAIL = 'taskflow.invite@gmail.com';
 const LINKEDIN = 'https://linkedin.com/in/yash9rajput/';
 
 export default function Contact() {

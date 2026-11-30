@@ -27,7 +27,7 @@ export default function Footer({ logo = false }) {
 
       <div className="tf-footer-icons">
         <a href="https://linkedin.com/in/yash9rajput/" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><Icon name="linkedin" size={18} /></a>
-        <a href="mailto:rajput.kyar@gmail.com" aria-label="Email" title="rajput.kyar@gmail.com"><Icon name="mail" size={18} /></a>
+        <a href="mailto:taskflow.invite@gmail.com" aria-label="Email" title="taskflow.invite@gmail.com"><Icon name="mail" size={18} /></a>
       </div>
 
       <div className="tf-footer-bottom">

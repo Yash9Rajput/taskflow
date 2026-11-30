@@ -40,7 +40,7 @@ export default function PrivacyPolicy() {
         <div style={{ marginTop: '1rem', display: 'flex', gap: 24, flexWrap: 'wrap' }}>
           <div>
             <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-3)', marginBottom: 4 }}>EMAIL</div>
-            <a href="mailto:rajput.kyar@gmail.com" style={{ color: 'var(--accent)', fontWeight: 500, textDecoration: 'none' }}>rajput.kyar@gmail.com</a>
+            <a href="mailto:taskflow.invite@gmail.com" style={{ color: 'var(--accent)', fontWeight: 500, textDecoration: 'none' }}>taskflow.invite@gmail.com</a>
           </div>
           <div>
             <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-3)', marginBottom: 4 }}>LINKEDIN</div>
@@ -99,13 +99,13 @@ export default function PrivacyPolicy() {
 
       <Section num="08" title="Your Rights and Choices">
         <Bullet><strong>Access:</strong> You can view all your data within the TaskFlow interface.</Bullet>
-        <Bullet><strong>Deletion:</strong> You can delete your projects, tasks, and notes at any time. You can delete your account yourself from Edit Profile → Accounts, or contact us at rajput.kyar@gmail.com.</Bullet>
+        <Bullet><strong>Deletion:</strong> You can delete your projects, tasks, and notes at any time. You can delete your account yourself from Edit Profile → Accounts, or contact us at taskflow.invite@gmail.com.</Bullet>
         <Bullet><strong>Data Export:</strong> Notes can be shared/copied from within the app. Database exports are available on request.</Bullet>
         <Bullet><strong>Opt-out:</strong> You may stop using TaskFlow at any time. Simply close the app and clear your localStorage to remove all local data.</Bullet>
       </Section>
 
       <Section num="09" title="Children's Privacy">
-        <p>TaskFlow is not designed for children under the age of 13. We do not knowingly collect personal information from children under 13. If you believe a child has provided us with their information, please contact us immediately at <a href="mailto:rajput.kyar@gmail.com" style={{ color: 'var(--accent)' }}>rajput.kyar@gmail.com</a> and we will take immediate action.</p>
+        <p>TaskFlow is not designed for children under the age of 13. We do not knowingly collect personal information from children under 13. If you believe a child has provided us with their information, please contact us immediately at <a href="mailto:taskflow.invite@gmail.com" style={{ color: 'var(--accent)' }}>taskflow.invite@gmail.com</a> and we will take immediate action.</p>
       </Section>
 
       <Section num="10" title="Changes to This Policy">
@@ -118,7 +118,7 @@ export default function PrivacyPolicy() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, maxWidth: 500 }}>
           <div style={{ padding: '1rem', borderRadius: 'var(--r-md)', background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.18)', textAlign: 'center' }}>
             <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-3)', marginBottom: 8 }}>EMAIL</div>
-            <a href="mailto:rajput.kyar@gmail.com" style={{ color: 'var(--accent)', fontWeight: 600, textDecoration: 'none', fontSize: 13 }}>rajput.kyar@gmail.com</a>
+            <a href="mailto:taskflow.invite@gmail.com" style={{ color: 'var(--accent)', fontWeight: 600, textDecoration: 'none', fontSize: 13 }}>taskflow.invite@gmail.com</a>
           </div>
           <div style={{ padding: '1rem', borderRadius: 'var(--r-md)', background: 'rgba(6,182,212,0.08)', border: '1px solid rgba(6,182,212,0.18)', textAlign: 'center' }}>
             <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-3)', marginBottom: 8 }}>LINKEDIN</div>
