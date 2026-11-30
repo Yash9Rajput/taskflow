@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import CursorGlow      from './components/CursorGlow';
@@ -34,6 +34,7 @@ import Timeline        from './pages/Timeline';
 import Feedback        from './pages/Feedback';
 import Orbit           from './pages/Orbit';
 import MeetingRoom     from './pages/MeetingRoom';
+import Landing         from './pages/Landing';
 
 import './index.css';
 
@@ -43,8 +44,10 @@ export const DEVELOPER_EMAIL = 'rajput.kyar@gmail.com';
 
 function AppLayout() {
   const { user, loading } = useAuth();
+  const { pathname } = useLocation();
   if (loading) return null;
-  if (!user) return <Navigate to="/login" replace />;
+  // visitors who open the bare website link first see the introduction page; every other private page still goes to login
+  if (!user) return pathname === '/' ? <Landing /> : <Navigate to="/login" replace />;
   return <AppShell />;
 }
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Icon from './Icons';
+import BrandLogo from './BrandLogo';
 
 const LINKS = [
   { label: 'FAQ',        to: '/faq' },
@@ -12,9 +13,14 @@ const LINKS = [
 ];
 
 // Short footer: links, two contact icons, one line with the copyright and system status.
-export default function Footer() {
+export default function Footer({ logo = false }) {
   return (
     <footer className="tf-footer">
+      {logo && (
+        <Link to="/" className="tf-footer-brand" aria-label="TaskFlow home">
+          <BrandLogo size={30} /><span>TaskFlow</span>
+        </Link>
+      )}
       <nav className="tf-footer-links" aria-label="Footer">
         {LINKS.map(l => <Link key={l.to} to={l.to}>{l.label}</Link>)}
       </nav>

@@ -121,3 +121,5 @@
 .tf-x:hover{background:var(--bg-hover);color:#f87171}
 .tf-fb-card{cursor:pointer;transition:border-color .15s}
 .tf-fb-card:hover{border-color:var(--border-hi)}
+
+.tf-footer-brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:700;font-size:17px;letter-spacing:-.3px}
