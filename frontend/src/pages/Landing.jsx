@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import BrandLogo from '../components/BrandLogo';
 import Footer from '../components/Footer';
@@ -338,16 +338,102 @@ function NumArt({ k, c }) {
 }
 
 
-/* ───────────── hero backdrop: aurora light, spotlight beams, glowing horizon, film grain ───────────── */
-function HeroBackdrop() {
+/* ───────────── hero: data-flow circuit board background + a floating 3D (isometric) stack of the TaskFlow tools ───────────── */
+function mulberry(seed) { let t = seed; return () => { t += 0x6D2B79F5; let r = Math.imul(t ^ (t >>> 15), 1 | t); r ^= r + Math.imul(r ^ (r >>> 7), 61 | r); return ((r ^ (r >>> 14)) >>> 0) / 4294967296; }; }
+const TRACE_COLORS = ['#f472b6', '#a78bfa', '#fb923c', '#34d399'];
+
+function HeroCircuit() {
+  const traces = useMemo(() => {
+    const rnd = mulberry(7);
+    return Array.from({ length: 22 }, (_, i) => {
+      let x = Math.round(rnd() * 1440), y = Math.round(rnd() * 900), horiz = rnd() < 0.5;
+      let d = `M${x} ${y}`;
+      for (let k = 0; k < 5; k++) {
+        const len = Math.round((90 + rnd() * 240) * (rnd() < 0.5 ? -1 : 1));
+        if (horiz) { x += len; d += `H${x}`; } else { y += len; d += `V${y}`; }
+        horiz = !horiz;
+      }
+      return { d, x, y, c: TRACE_COLORS[i % 4], dur: 6 + rnd() * 7, delay: -rnd() * 10 };
+    });
+  }, []);
   return (
     <div className="hb" aria-hidden="true">
-      <div className="hb-aurora a1" /><div className="hb-aurora a2" /><div className="hb-aurora a3" />
-      <div className="hb-beams"><i /><i /><i /><i /><i /></div>
-      <div className="hb-spot" />
-      <div className="hb-horizon"><span /></div>
+      <div className="hb-fog" />
+      <svg className="hb-circuit" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+        {traces.map((t, i) => (
+          <g key={i}>
+            <path d={t.d} className="tr" />
+            <path d={t.d} pathLength="1000" className="tr-pulse" style={{ stroke: t.c, color: t.c, animationDuration: `${t.dur}s`, animationDelay: `${t.delay}s` }} />
+            <circle cx={t.x} cy={t.y} r="3.6" className="tr-node" style={{ fill: t.c, animationDelay: `${t.delay}s` }} />
+          </g>
+        ))}
+      </svg>
+      <div className="hb-vig" />
       <div className="hb-grain" />
     </div>
+  );
+}
+
+const ISO = 'matrix(0.866 0.5 -0.866 0.5 0 0)';
+const SLABS = [
+  { y: 120, c: '#f472b6', label: 'AI assistant', art: 'ai' },
+  { y: 240, c: '#a78bfa', label: 'Projects', art: 'proj' },
+  { y: 360, c: '#fb923c', label: 'Tasks', art: 'task' },
+  { y: 480, c: '#34d399', label: 'Orbit meetings', art: 'meet' },
+];
+function SlabArt({ k, c }) {
+  if (k === 'ai') return (
+    <g>
+      <circle r="62" fill="none" stroke={c} strokeOpacity=".5" strokeDasharray="5 7"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="14s" repeatCount="indefinite" /></circle>
+      <circle r="38" fill="none" stroke={c} strokeOpacity=".35" />
+      <path d="M0 -42 Q4 -6 42 0 Q4 6 0 42 Q-4 6 -42 0 Q-4 -6 0 -42Z" fill={c} />
+    </g>
+  );
+  if (k === 'proj') return (
+    <g fill={c}>{[-56, -10, 36].map((x, i) => <g key={x}>{[0, 1, 2].slice(0, i === 1 ? 3 : 2).map(j => <rect key={j} x={x} y={-58 + j * 40} width="40" height="30" rx="6" fillOpacity={0.35 + j * 0.2} />)}</g>)}</g>
+  );
+  if (k === 'task') return (
+    <g>{[-50, -17, 16, 49].map((y, i) => <g key={y}><rect x="-66" y={y - 9} width="18" height="18" rx="5" fill={c} fillOpacity={i < 2 ? 0.95 : 0.3} /><rect x="-38" y={y - 5} width={[100, 76, 90, 58][i]} height="10" rx="5" fill={c} fillOpacity=".4" /></g>)}</g>
+  );
+  return (
+    <g>{[[-58, -52], [4, -52], [-58, 6], [4, 6]].map(([x, y], i) => <g key={i}><rect x={x} y={y} width="54" height="46" rx="8" fill={c} fillOpacity=".28" stroke={c} strokeOpacity=".7" /><circle cx={x + 27} cy={y + 18} r="9" fill={c} /><rect x={x + 14} y={y + 31} width="26" height="6" rx="3" fill={c} fillOpacity=".7" /></g>)}</g>
+  );
+}
+
+function IsoStack() {
+  return (
+    <svg className="iso" viewBox="0 0 660 620" role="img" aria-label="TaskFlow tools stacked together: AI assistant, projects, tasks and meetings">
+      <defs>
+        <radialGradient id="isoFloor" cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#fb923c" stopOpacity=".7" /><stop offset=".55" stopColor="#db2777" stopOpacity=".3" /><stop offset="1" stopColor="#7c3aed" stopOpacity="0" /></radialGradient>
+        <linearGradient id="isoPillar" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#f472b6" /><stop offset=".5" stopColor="#a78bfa" /><stop offset="1" stopColor="#34d399" /></linearGradient>
+        <filter id="isoGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+      </defs>
+      <ellipse cx="220" cy="575" rx="250" ry="46" fill="url(#isoFloor)" className="iso-floor" />
+      <ellipse cx="220" cy="330" rx="235" ry="78" fill="none" stroke="rgba(216,180,254,.28)" strokeDasharray="3 8" />
+      <circle r="5" fill="#fff" filter="url(#isoGlow)"><animateMotion dur="9s" repeatCount="indefinite" path="M-15 330 A235 78 0 1 0 455 330 A235 78 0 1 0 -15 330" /></circle>
+      <line x1="220" y1="120" x2="220" y2="490" stroke="url(#isoPillar)" strokeWidth="3" strokeOpacity=".7" filter="url(#isoGlow)" />
+      {[...SLABS].reverse().map((s, ri) => {
+        const i = SLABS.length - 1 - ri;
+        return (
+          <g key={s.label} transform={`translate(220 ${s.y})`}>
+            <g className="iso-float" style={{ animationDelay: `${-i * 1.1}s` }}>
+              {[7, 6, 5, 4, 3, 2, 1].map(k => <g key={k} transform={`translate(0 ${k * 2.6})`}><g transform={ISO}><rect x="-85" y="-85" width="170" height="170" rx="14" fill="#120a24" stroke={s.c} strokeOpacity=".55" /></g></g>)}
+              <g transform={ISO}>
+                <rect x="-85" y="-85" width="170" height="170" rx="14" fill={s.c} fillOpacity=".16" stroke={s.c} strokeWidth="2" style={{ filter: `drop-shadow(0 0 10px ${s.c})` }} />
+                <rect x="-85" y="-85" width="170" height="170" rx="14" fill="rgba(14,8,30,.55)" />
+                <SlabArt k={s.art} c={s.c} />
+              </g>
+              <line x1="370" y1="0" x2="402" y2="0" stroke={s.c} strokeOpacity=".8" />
+              <circle cx="370" cy="0" r="3.5" fill={s.c} />
+              <text x="410" y="5" fill={s.c} fontSize="16" fontWeight="700" style={{ fontFamily: 'inherit' }}>{s.label}</text>
+            </g>
+          </g>
+        );
+      })}
+      {[0, 1.5, 3].map(b => (
+        <circle key={b} r="4.5" fill="#fff" filter="url(#isoGlow)"><animateMotion dur="4.5s" begin={`${b}s`} repeatCount="indefinite" path="M220 490 L220 118" /><animate attributeName="opacity" values="0;1;1;0" dur="4.5s" begin={`${b}s`} repeatCount="indefinite" /></circle>
+      ))}
+    </svg>
   );
 }
 
@@ -491,9 +577,8 @@ export default function Landing() {
       </header>
 
       {/* hero */}
-      <section className="lp-hero bg-hero" onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`); e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`); }}>
-        <HeroBackdrop /><div className="lp-grid" />
-        <Constellation density={26000} />
+      <section className="lp-hero bg-hero th-iris" onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`); e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`); }}>
+        <HeroCircuit />
         <div className="lp-hero-in">
           <div className="lp-hero-copy">
             <span className="lp-pill rv"><b>TASKFLOW</b>Tasks · Teams · AI · Meetings in one place</span>
@@ -501,18 +586,17 @@ export default function Landing() {
             <p className="rv d2">TaskFlow brings projects, tasks, notes, AI planning and video meetings together, so your team spends less time juggling tools and more time getting things done.</p>
             <div className="lp-cta rv d3">
               <button type="button" className="lp-btn" onClick={start}>Get started <span className="lp-arr"><Icon name="chevron" size={16} /></span></button>
-              <button type="button" className="lp-btn ghost" onClick={viewDemo}><span className="lp-playic"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 001.5.86l12-7.5a1 1 0 000-1.72l-12-7.5A1 1 0 007 4.5z" /></svg></span>View demo</button>
+              <button type="button" className="lp-btn ghost" onClick={viewDemo}><span className="lp-playic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="2.5" y="4" width="19" height="12.5" rx="3" /><path d="M8 20.5h8M12 16.5v4" /><path d="M12 7.2l1.2 2.6 2.6 1.2-2.6 1.2L12 14.8l-1.2-2.6L8.2 11l2.6-1.2z" fill="#fff" stroke="none" /></svg></span>View demo</button>
             </div>
             <div className="lp-hero-note rv d4"><span><Icon name="check" size={15} /> Free to use</span><span><Icon name="check" size={15} /> No installation</span><span><Icon name="check" size={15} /> Works on any device</span></div>
           </div>
           <div className="lp-hero-vis rv d2">
-            <Frame><BoardMock /></Frame>
+            <IsoStack />
             <div className="lp-float f1"><span className="ic g"><Icon name="check" size={15} /></span><div><b>Task completed</b><small>Launch beta · Riya</small></div></div>
             <div className="lp-float f2"><span className="ic v"><Icon name="video" size={15} /></span><div><b>Team meeting is live</b><small>4 people joined</small></div></div>
             <div className="lp-float f3"><span className="ic p"><Icon name="sparkle" size={15} /></span><div><b>AI suggested 5 tasks</b><small>Add to project</small></div></div>
           </div>
         </div>
-        <button type="button" className="lp-scroll" onClick={() => goTo('showcase')} aria-label="Scroll down"><span /></button>
       </section>
 
       {/* marquee */}
@@ -527,14 +611,14 @@ export default function Landing() {
       </div>
 
       {/* slideshow */}
-      <section className="lp-sec bg-show" id="showcase">
+      <section className="lp-sec bg-show th-teal" id="showcase">
         <div className="bg-floor" /><div className="bg-dots" />
         <div className="lp-head rv"><span className="lp-kicker">See it in action</span><h2><span className="hg">Built for the way</span> <em>teams really work</em></h2><p>A quick tour of what you get the moment you sign in.</p></div>
         <div className="rv d1"><Slideshow /></div>
       </section>
 
       {/* features */}
-      <section className="lp-sec bg-feat" id="features">
+      <section className="lp-sec bg-feat th-rose" id="features">
         <div className="bg-mesh" /><div className="lp-rings" aria-hidden="true"><i /><i /><i /></div><FloatIcons />
         <div className="lp-head rv"><span className="lp-kicker">Features</span><h2><span className="hg">Everything your team needs,</span> <em>nothing it doesn’t</em></h2><p>Simple tools that work together — so there is one place to plan, talk and finish.</p></div>
         <div className="lp-fgrid">
@@ -548,7 +632,7 @@ export default function Landing() {
       </section>
 
       {/* demo video */}
-      <section className="lp-sec bg-demo" id="demo">
+      <section className="lp-sec bg-demo th-amethyst" id="demo">
         <div className="demo-aurora" /><div className="demo-beam" /><div className="demo-glow" /><div className="bg-dots" />
         <div className="bokeh" aria-hidden="true">{Array.from({ length: 16 }).map((_, i) => <i key={i} style={{ left: `${(i * 37 + 8) % 96}%`, width: `${6 + (i * 7) % 16}px`, height: `${6 + (i * 7) % 16}px`, animationDuration: `${12 + (i * 5) % 14}s`, animationDelay: `-${(i * 3) % 14}s` }} />)}</div>
         <div className="demo-chip c1"><Icon name="tasks" size={16} />Tasks</div><div className="demo-chip c2"><Icon name="sparkle" size={16} />AI plans</div>
@@ -558,7 +642,7 @@ export default function Landing() {
       </section>
 
       {/* deep dives */}
-      <section className="lp-sec bg-dive1">
+      <section className="lp-sec bg-dive1 th-emerald">
         <div className="wm" aria-hidden="true">PLAN</div><div className="blob b1" /><div className="blob b2" />
         <div className="lp-dive">
           <div className="lp-dive-copy rv rv-l"><span className="lp-kicker">Tasks &amp; projects</span><h2><span className="hg">Clarity on who does what,</span> <em>and by when</em></h2>
@@ -567,7 +651,7 @@ export default function Landing() {
           <div className="lp-dive-vis rv rv-r d2"><Frame><BoardMock /></Frame></div>
         </div>
       </section>
-      <section className="lp-sec bg-dive2">
+      <section className="lp-sec bg-dive2 th-fuchsia">
         <div className="wm r" aria-hidden="true">AI</div><div className="blob b3" /><div className="blob b4" />
         <div className="lp-dive rev">
           <div className="lp-dive-copy rv rv-r"><span className="lp-kicker">AI planning</span><h2><span className="hg">Go from a blank page</span> <em>to a plan</em></h2>
@@ -576,7 +660,7 @@ export default function Landing() {
           <div className="lp-dive-vis rv rv-l d2"><Frame title="taskflow.app/ai"><AIMock /></Frame></div>
         </div>
       </section>
-      <section className="lp-sec bg-dive3">
+      <section className="lp-sec bg-dive3 th-amber">
         <div className="wm" aria-hidden="true">MEET</div><div className="blob b5" /><div className="blob b6" />
         <div className="lp-dive">
           <div className="lp-dive-copy rv rv-l"><span className="lp-kicker">Orbit meetings</span><h2><span className="hg">Talk it through,</span> <em>face to face</em></h2>
@@ -587,8 +671,8 @@ export default function Landing() {
       </section>
 
       {/* how it works */}
-      <section className="lp-sec bg-steps">
-        <Wave fill="#0b0b14" />
+      <section className="lp-sec bg-steps th-ocean">
+        <Wave fill="#07070d" />
         <div className="bg-aurora" /><div className="bg-dots" />
         <div className="lp-head rv"><span className="lp-kicker">How it works</span><h2><span className="hg">Up and running</span> <em>in three steps</em></h2><p>From sign-up to your first finished task in a few minutes.</p></div>
         <div className="lp-steps">
@@ -609,7 +693,7 @@ export default function Landing() {
       </section>
 
       {/* numbers */}
-      <section className="lp-sec bg-nums">
+      <section className="lp-sec bg-nums th-lilac">
         <div className="bg-rays" />
         <div className="lp-head rv"><span className="lp-kicker">Why TaskFlow</span><h2><span className="hg">Small on effort,</span> <em>big on results</em></h2></div>
         <div className="lp-nums">
@@ -624,7 +708,7 @@ export default function Landing() {
       </section>
 
       {/* final call to action */}
-      <section className="lp-sec bg-final">
+      <section className="lp-sec bg-final th-sunrise">
         <div className="lp-final rv rv-z">
           <div className="fin-bg" /><Constellation density={9000} hue="rgba(255,255,255," /><FloatIcons />
           <div className="fin-card c1"><span className="ic g"><Icon name="check" size={15} /></span><div><b>Task completed</b><small>just now</small></div></div>
