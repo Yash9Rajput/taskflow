@@ -172,66 +172,170 @@ function Frame({ children, title = 'taskflow.app' }) {
   );
 }
 
-/* ───────────── slideshow ───────────── */
+/* ───────────── decorative backgrounds ───────────── */
+
+// drifting network of connected dots — "a team working together"
+function Constellation({ density = 15000, hue = 'rgba(167,139,250,' }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const cv = ref.current; if (!cv) return undefined;
+    const ctx = cv.getContext('2d');
+    const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let w = 0, h = 0, nodes = [], raf = 0, visible = true;
+    const mouse = { x: -999, y: -999 };
+    const size = () => {
+      const r = cv.parentElement.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+      w = r.width; h = r.height; cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.min(80, Math.round((w * h) / density));
+      nodes = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - .5) * .32, vy: (Math.random() - .5) * .32, r: Math.random() * 1.8 + .8, c: Math.random() < .25 }));
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      nodes.forEach(n => {
+        if (!reduce) { n.x += n.vx; n.y += n.vy; if (n.x < 0 || n.x > w) n.vx *= -1; if (n.y < 0 || n.y > h) n.vy *= -1; }
+        const dx = n.x - mouse.x, dy = n.y - mouse.y, d = Math.hypot(dx, dy);
+        if (d < 120 && !reduce) { n.x += dx / d * .6; n.y += dy / d * .6; }
+      });
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const a = nodes[i], b = nodes[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+          if (d < 150) { ctx.strokeStyle = `${hue}${(1 - d / 150) * .35})`; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+        }
+      }
+      nodes.forEach(n => { ctx.fillStyle = n.c ? 'rgba(103,232,249,.9)' : `${hue}.85)`; ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 6.283); ctx.fill(); });
+      if (!reduce && visible) raf = requestAnimationFrame(draw);
+    };
+    size(); draw();
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !reduce) { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); } });
+    io.observe(cv);
+    const mv = (e) => { const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; };
+    window.addEventListener('resize', size); window.addEventListener('pointermove', mv, { passive: true });
+    return () => { cancelAnimationFrame(raf); io.disconnect(); window.removeEventListener('resize', size); window.removeEventListener('pointermove', mv); };
+  }, [density, hue]);
+  return <canvas ref={ref} className="lp-canvas" aria-hidden="true" />;
+}
+
+// little glass bubbles with TaskFlow icons that float upwards
+const FLOATS = [['tasks', 8, 14, 0], ['bell', 20, 19, 3], ['video', 34, 16, 6], ['chat', 48, 21, 1], ['sparkle', 62, 15, 4], ['hand', 76, 20, 7], ['smile', 88, 17, 2], ['check', 14, 23, 9], ['team', 70, 24, 5]];
+function FloatIcons() {
+  return (
+    <div className="lp-floaties" aria-hidden="true">
+      {FLOATS.map(([n, x, d, dl], i) => <span key={i} style={{ left: `${x}%`, animationDuration: `${d}s`, animationDelay: `-${dl}s` }}><Icon name={n} size={18} /></span>)}
+    </div>
+  );
+}
+
+const Wave = ({ flip, fill }) => (
+  <svg className={`lp-wave${flip ? ' flip' : ''}`} viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path fill={fill} d="M0,50 C180,100 360,0 560,40 C760,80 960,10 1160,45 C1280,66 1370,52 1440,36 L1440,90 L0,90 Z" /></svg>
+);
+
+/* ───────────── slideshow (auto-rotates, swipe / drag / arrows / keys / dots) ───────────── */
 const SLIDES = [
-  { k: 'Dashboard', t: 'Everything at a glance', d: 'Open TaskFlow and instantly see what is due, what is overdue and how your week is going.', m: <DashMock /> },
-  { k: 'Tasks', t: 'Boards your whole team understands', d: 'Move work from To do to Done with priorities, owners and due dates on every card.', m: <BoardMock /> },
-  { k: 'AI', t: 'An AI assistant that plans with you', d: 'Describe a goal and get a ready-to-use task list — add it to your project in one click.', m: <AIMock /> },
-  { k: 'Orbit', t: 'Meet your team, right inside TaskFlow', d: 'Video meetings with screen sharing, reactions, raise-hand and polished backgrounds.', m: <MeetMock /> },
-  { k: 'Teams', t: 'Stay in sync without the chasing', d: 'Invite teammates to projects and get live notifications when work moves forward.', m: <TeamMock /> },
+  { k: 'Dashboard', t: <>Everything <em>at a glance</em></>, d: 'Open TaskFlow and instantly see what is due, what is overdue and how your week is going.', m: <DashMock /> },
+  { k: 'Tasks', t: <>Boards your team <em>actually gets</em></>, d: 'Move work from To do to Done with priorities, owners and due dates on every card.', m: <BoardMock /> },
+  { k: 'AI', t: <>An assistant that <em>plans with you</em></>, d: 'Describe a goal and get a ready-to-use task list — add it to your project in one click.', m: <AIMock /> },
+  { k: 'Orbit', t: <>Meet your team, <em>inside TaskFlow</em></>, d: 'Video meetings with screen sharing, reactions, raise-hand and polished backgrounds.', m: <MeetMock /> },
+  { k: 'Teams', t: <>Stay in sync, <em>skip the chasing</em></>, d: 'Invite teammates to projects and get live notifications when work moves forward.', m: <TeamMock /> },
 ];
+const SLIDE_MS = 5000;
 
 function Slideshow() {
   const [i, setI] = useState(0);
-  const [hold, setHold] = useState(false);
+  const [drag, setDrag] = useState(false);
   const n = SLIDES.length;
+  const start = useRef(null), lastWheel = useRef(0), box = useRef(null);
   const go = useCallback((k) => setI(((k % n) + n) % n), [n]);
+
+  // keeps turning by itself; every click/swipe restarts the countdown
   useEffect(() => {
-    if (hold) return undefined;
-    const id = setInterval(() => setI(v => (v + 1) % n), 5200);
-    return () => clearInterval(id);
-  }, [hold, i, n]);
+    if (drag) return undefined;
+    const id = setTimeout(() => { if (!document.hidden) setI(v => (v + 1) % n); else setI(v => v); }, SLIDE_MS);
+    return () => clearTimeout(id);
+  }, [i, drag, n]);
+
+  const down = (e) => { start.current = e.clientX; setDrag(true); };
+  const up = (e) => {
+    if (start.current == null) return;
+    const dx = e.clientX - start.current; start.current = null; setDrag(false);
+    if (Math.abs(dx) > 45) go(i + (dx < 0 ? 1 : -1));
+  };
+  const wheel = (e) => {
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 24 && Date.now() - lastWheel.current > 700) { lastWheel.current = Date.now(); go(i + (e.deltaX > 0 ? 1 : -1)); }
+  };
+  const key = (e) => { if (e.key === 'ArrowRight') go(i + 1); else if (e.key === 'ArrowLeft') go(i - 1); };
+
   return (
-    <div className="lp-show" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} aria-roledescription="carousel" aria-label="TaskFlow in action">
+    <div className="lp-show" aria-roledescription="carousel" aria-label="TaskFlow in action" tabIndex={0} onKeyDown={key}>
       <div className="lp-show-tabs" role="tablist">
-        {SLIDES.map((s, k) => (
-          <button key={s.k} type="button" role="tab" aria-selected={k === i} className={k === i ? 'on' : ''} onClick={() => go(k)}>{s.k}</button>
-        ))}
+        {SLIDES.map((s, k) => <button key={s.k} type="button" role="tab" aria-selected={k === i} className={k === i ? 'on' : ''} onClick={() => go(k)}>{s.k}</button>)}
       </div>
-      <div className="lp-show-stage">
+      <div className={`lp-show-stage${drag ? ' drag' : ''}`} ref={box} onPointerDown={down} onPointerUp={up} onPointerCancel={up} onPointerLeave={(e) => { if (start.current != null) up(e); }} onWheel={wheel}>
         {SLIDES.map((s, k) => (
-          <div key={s.k} className={`lp-slide${k === i ? ' on' : k === (i - 1 + n) % n ? ' prev' : ''}`} aria-hidden={k !== i}>
+          <div key={s.k} className={`lp-slide ${k === i ? 'on' : k < i ? 'before' : 'after'}`} aria-hidden={k !== i}>
             <div className="lp-slide-copy"><span className="lp-kicker">{String(k + 1).padStart(2, '0')} / {String(n).padStart(2, '0')}</span><h3>{s.t}</h3><p>{s.d}</p></div>
             <Frame>{s.m}</Frame>
           </div>
         ))}
       </div>
       <div className="lp-show-ctl">
-        <button type="button" onClick={() => go(i - 1)} aria-label="Previous slide"><span style={{ transform: 'rotate(180deg)', display: 'flex' }}><Icon name="chevron" size={18} /></span></button>
-        <div className="lp-dots">{SLIDES.map((s, k) => <button key={s.k} type="button" className={k === i ? 'on' : ''} onClick={() => go(k)} aria-label={`Go to slide ${k + 1}`}>{k === i && !hold ? <i key={i} /> : null}</button>)}</div>
-        <button type="button" onClick={() => go(i + 1)} aria-label="Next slide"><Icon name="chevron" size={18} /></button>
+        <button type="button" className="lp-arrow" onClick={() => go(i - 1)} aria-label="Previous slide"><span style={{ transform: 'rotate(90deg)', display: 'flex' }}><Icon name="chevron" size={20} /></span></button>
+        <div className="lp-dots">{SLIDES.map((s, k) => (
+          <button key={s.k} type="button" className={k === i ? 'on' : ''} onClick={() => go(k)} aria-label={`Show ${s.k}`}>{k === i ? <i key={`${i}-${drag}`} style={{ animationDuration: `${SLIDE_MS}ms`, animationPlayState: drag ? 'paused' : 'running' }} /> : null}</button>
+        ))}</div>
+        <button type="button" className="lp-arrow" onClick={() => go(i + 1)} aria-label="Next slide"><span style={{ transform: 'rotate(-90deg)', display: 'flex' }}><Icon name="chevron" size={20} /></span></button>
       </div>
+      <p className="lp-show-hint">Swipe, drag or use the arrows — it also turns by itself</p>
     </div>
   );
 }
 
 /* ───────────── content ───────────── */
 const FEATURES = [
-  ['folder', 'Projects', 'Organise work into projects, invite teammates and keep everything for a goal in one place.', '#6366f1'],
-  ['tasks', 'Smart tasks', 'Statuses, priorities, due dates and owners. See what is on your plate in a click.', '#8b5cf6'],
-  ['sparkle', 'AI assistant', 'Turn an idea into a plan. Let AI draft tasks, summarise and suggest next steps.', '#ec4899'],
-  ['video', 'Orbit meetings', 'Instant or scheduled video calls with screen share, reactions and raise hand.', '#06b6d4'],
-  ['bell', 'Live notifications', 'Know the moment a task is assigned, completed or a meeting starts.', '#f59e0b'],
-  ['notes', 'Notes', 'Capture ideas and meeting notes next to the work they belong to.', '#10b981'],
-  ['team', 'Teams', 'See who is working on what, with roles and progress at a glance.', '#f43f5e'],
-  ['voice', 'VoiceBox', 'Share feedback straight with the developer and get a reply back in the app.', '#a78bfa'],
+  ['folder', 'Projects', 'Organise work into projects, invite teammates and keep everything for a goal in one place.', '#818cf8'],
+  ['tasks', 'Smart tasks', 'Statuses, priorities, due dates and owners. See what is on your plate in a click.', '#a78bfa'],
+  ['sparkle', 'AI assistant', 'Turn an idea into a plan. Let AI draft tasks, summarise and suggest next steps.', '#f472b6'],
+  ['video', 'Orbit meetings', 'Instant or scheduled video calls with screen share, reactions and raise hand.', '#22d3ee'],
+  ['bell', 'Live notifications', 'Know the moment a task is assigned, completed or a meeting starts.', '#fbbf24'],
+  ['notes', 'Notes', 'Capture ideas and meeting notes next to the work they belong to.', '#34d399'],
+  ['team', 'Teams', 'See who is working on what, with roles and progress at a glance.', '#fb7185'],
+  ['voice', 'VoiceBox', 'Share feedback straight with the developer and get a reply back in the app.', '#c084fc'],
 ];
 
+function StepArt({ k }) {
+  if (k === 0) return (
+    <div className="st-art"><div className="st-form"><i /><i /><i className="s" /><span>Create account</span></div></div>
+  );
+  if (k === 1) return (
+    <div className="st-art"><div className="st-list">
+      {['Design the homepage', 'Write launch email', 'Invite the team'].map((t, i) => <div key={t} style={{ animationDelay: `${i * .25}s` }}><u><Icon name="check" size={11} /></u>{t}</div>)}
+    </div></div>
+  );
+  return (
+    <div className="st-art"><div className="st-meet">
+      <div className="st-avs">{['#6366f1', '#ec4899', '#10b981', '#f59e0b'].map((c, i) => <b key={c} style={{ background: c }}>{'YARS'[i]}</b>)}</div>
+      <div className="st-bub">Looks great — shipping today! 🎉</div>
+    </div></div>
+  );
+}
+
 const STEPS = [
-  ['01', 'Create your account', 'Sign up in seconds with email or Google. No credit card, nothing to install.'],
-  ['02', 'Set up a project', 'Add tasks, set priorities and due dates, and invite the people you work with.'],
-  ['03', 'Work together', 'Chat, meet in Orbit, get notified and watch your progress grow.'],
+  ['01', 'user', <>Create your <em>account</em></>, 'Sign up in seconds with email or Google. No credit card, nothing to install.'],
+  ['02', 'folder', <>Set up a <em>project</em></>, 'Add tasks, set priorities and due dates, and invite the people you work with.'],
+  ['03', 'team', <>Work <em>together</em></>, 'Chat, meet in Orbit, get notified and watch your progress grow.'],
 ];
+
+const NUMS = [
+  { to: 8, pre: '', suf: '', label: 'tools in one workspace', c: '#818cf8', art: 'grid' },
+  { to: 8, pre: '', suf: '', label: 'people per Orbit meeting', c: '#f472b6', art: 'faces' },
+  { to: 0, pre: '$', suf: '', label: 'to get started', c: '#34d399', art: 'shine' },
+  { to: 24, pre: '', suf: '/7', label: 'access from any device', c: '#22d3ee', art: 'clock' },
+];
+function NumArt({ k, c }) {
+  if (k === 'grid') return <div className="nm-grid">{Array.from({ length: 8 }).map((_, i) => <i key={i} style={{ animationDelay: `${i * .15}s`, background: c }} />)}</div>;
+  if (k === 'faces') return <div className="nm-faces">{['#6366f1', '#ec4899', '#10b981', '#f59e0b', '#06b6d4'].map((x, i) => <b key={x} style={{ background: x, animationDelay: `${i * .2}s` }}>{'YARSK'[i]}</b>)}<b className="more">+3</b></div>;
+  if (k === 'shine') return <div className="nm-free"><span>FREE</span></div>;
+  return <div className="nm-clock"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="3" /><circle cx="20" cy="20" r="17" fill="none" stroke={c} strokeWidth="3" strokeLinecap="round" strokeDasharray="30 77" /></svg><i /></div>;
+}
 
 /* ───────────── page ───────────── */
 export default function Landing() {
@@ -240,9 +344,15 @@ export default function Landing() {
   const [scrolled, setScrolled] = useState(false);
   useReveal(root);
   useEffect(() => {
-    const f = () => setScrolled(window.scrollY > 12);
-    f(); window.addEventListener('scroll', f, { passive: true });
-    return () => window.removeEventListener('scroll', f);
+    let raf = 0;
+    const f = () => {
+      raf = 0;
+      setScrolled(window.scrollY > 12);
+      if (root.current) root.current.style.setProperty('--sy', String(Math.round(window.scrollY)));
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(f); };
+    f(); window.addEventListener('scroll', on, { passive: true });
+    return () => { window.removeEventListener('scroll', on); cancelAnimationFrame(raf); };
   }, []);
   const start = () => navigate('/login');
 
@@ -250,7 +360,7 @@ export default function Landing() {
     <div className="lp" ref={root}>
       <header className={`lp-nav${scrolled ? ' solid' : ''}`}>
         <a className="lp-brand" href="/" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }} aria-label="TaskFlow">
-          <BrandLogo size={30} /><span>TaskFlow</span>
+          <BrandLogo size={32} /><span>TaskFlow</span>
         </a>
         <nav className="lp-nav-r" aria-label="Main">
           <button type="button" className="lp-link" onClick={() => goTo('features')}>Features</button>
@@ -259,18 +369,19 @@ export default function Landing() {
       </header>
 
       {/* hero */}
-      <section className="lp-hero">
+      <section className="lp-hero bg-hero">
         <div className="lp-orb o1" /><div className="lp-orb o2" /><div className="lp-orb o3" /><div className="lp-grid" />
+        <Constellation />
         <div className="lp-hero-in">
           <div className="lp-hero-copy">
             <span className="lp-pill rv"><i />Tasks · Teams · AI · Meetings — all in one place</span>
-            <h1 className="rv d1">One workspace to <RotatingWord /> your team’s work</h1>
+            <h1 className="rv d1"><span className="hg">One workspace to</span> <RotatingWord /> <span className="hg">your team’s work.</span></h1>
             <p className="rv d2">TaskFlow brings projects, tasks, notes, AI planning and video meetings together, so your team spends less time juggling tools and more time getting things done.</p>
             <div className="lp-cta rv d3">
               <button type="button" className="lp-btn" onClick={start}>Get started <span className="lp-arr"><Icon name="chevron" size={16} /></span></button>
               <button type="button" className="lp-btn ghost" onClick={() => goTo('features')}>See features</button>
             </div>
-            <div className="lp-hero-note rv d4"><Icon name="check" size={15} /> Free to use <Icon name="check" size={15} /> No installation <Icon name="check" size={15} /> Works on any device</div>
+            <div className="lp-hero-note rv d4"><span><Icon name="check" size={15} /> Free to use</span><span><Icon name="check" size={15} /> No installation</span><span><Icon name="check" size={15} /> Works on any device</span></div>
           </div>
           <div className="lp-hero-vis rv d2">
             <Frame><BoardMock /></Frame>
@@ -294,14 +405,16 @@ export default function Landing() {
       </div>
 
       {/* slideshow */}
-      <section className="lp-sec" id="showcase">
-        <div className="lp-head rv"><span className="lp-kicker">See it in action</span><h2>Built for the way teams really work</h2><p>A quick tour of what you get the moment you sign in.</p></div>
+      <section className="lp-sec bg-show" id="showcase">
+        <div className="bg-floor" /><div className="bg-dots" />
+        <div className="lp-head rv"><span className="lp-kicker">See it in action</span><h2><span className="hg">Built for the way</span> <em>teams really work</em></h2><p>A quick tour of what you get the moment you sign in.</p></div>
         <div className="rv d1"><Slideshow /></div>
       </section>
 
       {/* features */}
-      <section className="lp-sec alt" id="features">
-        <div className="lp-head rv"><span className="lp-kicker">Features</span><h2>Everything your team needs, nothing it doesn’t</h2><p>Simple tools that work together — so there is one place to plan, talk and finish.</p></div>
+      <section className="lp-sec bg-feat" id="features">
+        <div className="bg-mesh" /><div className="lp-rings" aria-hidden="true"><i /><i /><i /></div><FloatIcons />
+        <div className="lp-head rv"><span className="lp-kicker">Features</span><h2><span className="hg">Everything your team needs,</span> <em>nothing it doesn’t</em></h2><p>Simple tools that work together — so there is one place to plan, talk and finish.</p></div>
         <div className="lp-fgrid">
           {FEATURES.map((f, i) => (
             <article key={f[1]} className={`lp-fcard rv d${(i % 4) + 1}`} style={{ '--c': f[3] }}>
@@ -313,54 +426,81 @@ export default function Landing() {
       </section>
 
       {/* deep dives */}
-      <section className="lp-sec">
+      <section className="lp-sec bg-dive1">
+        <div className="wm" aria-hidden="true">PLAN</div><div className="blob b1" /><div className="blob b2" />
         <div className="lp-dive">
-          <div className="lp-dive-copy rv"><span className="lp-kicker">Tasks &amp; projects</span><h2>Clarity on who does what, and by when</h2>
+          <div className="lp-dive-copy rv rv-l"><span className="lp-kicker">Tasks &amp; projects</span><h2><span className="hg">Clarity on who does what,</span> <em>and by when</em></h2>
             <ul><li><Icon name="check" size={16} />Priorities, statuses and due dates on every task</li><li><Icon name="check" size={16} />Overdue and due-soon alerts so nothing slips</li><li><Icon name="check" size={16} />Invite teammates to a project in seconds</li></ul>
             <button type="button" className="lp-btn" onClick={start}>Start organising</button></div>
-          <div className="lp-dive-vis rv d2"><Frame><BoardMock /></Frame></div>
+          <div className="lp-dive-vis rv rv-r d2"><Frame><BoardMock /></Frame></div>
         </div>
+      </section>
+      <section className="lp-sec bg-dive2">
+        <div className="wm r" aria-hidden="true">AI</div><div className="blob b3" /><div className="blob b4" />
         <div className="lp-dive rev">
-          <div className="lp-dive-copy rv"><span className="lp-kicker">AI planning</span><h2>Go from a blank page to a plan</h2>
+          <div className="lp-dive-copy rv rv-r"><span className="lp-kicker">AI planning</span><h2><span className="hg">Go from a blank page</span> <em>to a plan</em></h2>
             <ul><li><Icon name="check" size={16} />Describe a goal in plain words</li><li><Icon name="check" size={16} />Get a ready task list you can edit</li><li><Icon name="check" size={16} />Save hours of planning every week</li></ul>
             <button type="button" className="lp-btn" onClick={start}>Try the AI assistant</button></div>
-          <div className="lp-dive-vis rv d2"><Frame title="taskflow.app/ai"><AIMock /></Frame></div>
+          <div className="lp-dive-vis rv rv-l d2"><Frame title="taskflow.app/ai"><AIMock /></Frame></div>
         </div>
+      </section>
+      <section className="lp-sec bg-dive3">
+        <div className="wm" aria-hidden="true">MEET</div><div className="blob b5" /><div className="blob b6" />
         <div className="lp-dive">
-          <div className="lp-dive-copy rv"><span className="lp-kicker">Orbit meetings</span><h2>Talk it through, face to face</h2>
+          <div className="lp-dive-copy rv rv-l"><span className="lp-kicker">Orbit meetings</span><h2><span className="hg">Talk it through,</span> <em>face to face</em></h2>
             <ul><li><Icon name="check" size={16} />Instant, scheduled or link-based meetings</li><li><Icon name="check" size={16} />Share your screen, raise a hand, send reactions</li><li><Icon name="check" size={16} />Pick a background and look your best</li></ul>
             <button type="button" className="lp-btn" onClick={start}>Host a meeting</button></div>
-          <div className="lp-dive-vis rv d2"><Frame title="taskflow.app/orbit"><MeetMock /></Frame></div>
+          <div className="lp-dive-vis rv rv-r d2"><Frame title="taskflow.app/orbit"><MeetMock /></Frame></div>
         </div>
       </section>
 
-      {/* steps */}
-      <section className="lp-sec alt">
-        <div className="lp-head rv"><span className="lp-kicker">How it works</span><h2>Up and running in three steps</h2></div>
+      {/* how it works */}
+      <section className="lp-sec bg-steps">
+        <Wave fill="#0b0b14" />
+        <div className="bg-aurora" /><div className="bg-dots" />
+        <div className="lp-head rv"><span className="lp-kicker">How it works</span><h2><span className="hg">Up and running</span> <em>in three steps</em></h2><p>From sign-up to your first finished task in a few minutes.</p></div>
         <div className="lp-steps">
+          <svg className="lp-path" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stopColor="#818cf8" /><stop offset=".5" stopColor="#f472b6" /><stop offset="1" stopColor="#22d3ee" /></linearGradient></defs>
+            <path id="stp" d="M20,30 C200,-10 300,70 500,30 S800,-10 980,30" fill="none" stroke="url(#pg)" strokeWidth="2.5" strokeDasharray="7 9" />
+            <circle r="6" fill="#fff"><animateMotion dur="6s" repeatCount="indefinite"><mpath href="#stp" /></animateMotion></circle>
+          </svg>
           {STEPS.map((s, i) => (
-            <div key={s[0]} className={`lp-step rv d${i + 1}`}><span className="lp-step-n">{s[0]}</span><h3>{s[1]}</h3><p>{s[2]}</p></div>
+            <div key={s[0]} className={`lp-step rv rv-z d${i + 1}`}>
+              <span className="lp-step-bg">{s[0]}</span>
+              <span className="lp-step-ic"><Icon name={s[1]} size={26} /></span>
+              <h3>{s[2]}</h3><p>{s[3]}</p>
+              <StepArt k={i} />
+            </div>
           ))}
         </div>
       </section>
 
       {/* numbers */}
-      <section className="lp-sec">
-        <div className="lp-nums rv">
-          <div><b><Counter to={8} /></b><span>tools in one workspace</span></div>
-          <div><b><Counter to={8} suffix="" /></b><span>people per Orbit meeting</span></div>
-          <div><b><Counter to={0} prefix="$" /></b><span>to get started</span></div>
-          <div><b><Counter to={24} suffix="/7" /></b><span>access from any device</span></div>
+      <section className="lp-sec bg-nums">
+        <div className="bg-rays" />
+        <div className="lp-head rv"><span className="lp-kicker">Why TaskFlow</span><h2><span className="hg">Small on effort,</span> <em>big on results</em></h2></div>
+        <div className="lp-nums">
+          {NUMS.map((m, i) => (
+            <div key={m.label} className={`lp-num rv rv-z d${i + 1}`} style={{ '--c': m.c }}>
+              <NumArt k={m.art} c={m.c} />
+              <b><Counter to={m.to} suffix={m.suf} prefix={m.pre} /></b>
+              <span>{m.label}</span>
+            </div>
+          ))}
         </div>
       </section>
 
       {/* final call to action */}
-      <section className="lp-sec">
-        <div className="lp-final rv">
-          <div className="lp-orb o1" /><div className="lp-orb o2" />
-          <h2>Ready to bring your team together?</h2>
+      <section className="lp-sec bg-final">
+        <div className="lp-final rv rv-z">
+          <div className="fin-bg" /><Constellation density={9000} hue="rgba(255,255,255," /><FloatIcons />
+          <div className="fin-card c1"><span className="ic g"><Icon name="check" size={15} /></span><div><b>Task completed</b><small>just now</small></div></div>
+          <div className="fin-card c2"><span className="ic v"><Icon name="video" size={15} /></span><div><b>Orbit meeting</b><small>3 joined</small></div></div>
+          <span className="lp-kicker light">Your team is waiting</span>
+          <h2><span className="hg2">Ready to bring your team</span> <em>together?</em></h2>
           <p>Create your free account and run your first project in minutes.</p>
-          <button type="button" className="lp-btn big" onClick={start}>Get started <span className="lp-arr"><Icon name="chevron" size={18} /></span></button>
+          <button type="button" className="lp-btn big shine" onClick={start}>Get started free <span className="lp-arr"><Icon name="chevron" size={18} /></span></button>
         </div>
       </section>
 
